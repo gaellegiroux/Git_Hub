@@ -1,0 +1,10 @@
+# Normalise les fins de ligne pour un rendu cohérent sur GitHub
+* text=auto eol=lf
+
+# Fichiers binaires (ne pas convertir)
+*.docx binary
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary

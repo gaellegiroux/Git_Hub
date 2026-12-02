@@ -1,0 +1,52 @@
+# .gitignore — Python et Data
+# Copiez ce fichier à la racine de votre projet sous le nom « .gitignore »
+# puis adaptez-le. Chaque ligne est un motif à ignorer.
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# --- Secrets et configuration locale ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Données et sorties ---
+# On ignore le contenu, mais on garde les dossiers avec un .gitkeep
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+outputs/
+*.parquet
+*.feather
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- Systèmes et éditeurs ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# --- Fichiers temporaires ---
+~$*
+*.tmp
+*.log

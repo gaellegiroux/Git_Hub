@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git et GitHub — Le guide complet du débutant</title>
+<meta name="description" content="Guide pratique Git et GitHub pour débutants : installation, commandes, branches, Pull Requests, bonnes pratiques et dépannage.">
+<meta name="author" content="Gaëlle Giroux">
+<meta property="og:title" content="Git et GitHub — Le guide complet du débutant">
+<meta property="og:description" content="Comprendre, installer, versionner, collaborer : un guide complet et accessible.">
+<meta property="og:type" content="article">
+<style>
+:root {
+  --bleu: #2e74b5;
+  --bleu-fonce: #1f3864;
+  --orange: #f05032;
+  --encre: #24292f;
+  --gris: #57606a;
+  --fond: #ffffff;
+  --fond-doux: #f6f8fa;
+  --bord: #d8dee4;
+  --code: #f5f7fa;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body {
+  margin: 0;
+  color: var(--encre);
+  background: var(--fond);
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+a { color: var(--bleu); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.hero {
+  background: linear-gradient(135deg, #1f3864 0%, #2e74b5 70%, #3d8bd4 100%);
+  color: #fff;
+  padding: 64px 24px 56px;
+}
+.hero-inner { max-width: 1100px; margin: 0 auto; }
+.kicker {
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffb3a1;
+  margin: 0 0 12px;
+}
+.hero h1 { margin: 0; font-size: clamp(38px, 6vw, 64px); line-height: 1.05; font-weight: 800; }
+.hero .subtitle { margin: 10px 0 6px; font-size: clamp(20px, 3vw, 28px); font-weight: 400; color: #dbe9f7; }
+.hero .tagline { margin: 18px 0 26px; max-width: 720px; color: #eaf2fb; font-size: 18px; }
+.hero blockquote {
+  margin: 24px 0 0;
+  max-width: 800px;
+  background: #fff8e6;
+  color: #3b3b3b;
+  border-left: 5px solid #f0b429;
+  padding: 16px 20px;
+}
+.hero blockquote p { margin: 6px 0; }
+.cover-note { margin: 18px 0 0; font-size: 13px; color: #d6e6f6; letter-spacing: .02em; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.badges img { height: 22px; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 14px; color: #d6e6f6; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px;
+  background: #fff; color: var(--bleu-fonce); border: 1px solid transparent;
+}
+.btn:hover { text-decoration: none; transform: translateY(-1px); }
+.btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.45); }
+
+.layout { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; display: grid; grid-template-columns: 280px 1fr; gap: 48px; }
+aside { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; }
+aside .toc-title { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--gris); font-weight: 700; margin: 0 0 10px; }
+aside ul { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--bord); }
+aside li { margin: 0; }
+aside a { display: block; padding: 4px 0 4px 12px; font-size: 13.5px; color: var(--gris); border-left: 2px solid transparent; margin-left: -2px; line-height: 1.35; }
+aside a:hover { color: var(--bleu); text-decoration: none; border-left-color: var(--bleu); }
+aside ul ul a { padding-left: 24px; font-size: 12.5px; }
+
+main { min-width: 0; }
+main h1 { font-size: 34px; color: var(--bleu-fonce); border-bottom: 3px solid var(--orange); padding-bottom: 10px; margin-top: 0; }
+main h2 { font-size: 27px; color: var(--bleu); margin-top: 56px; padding-top: 6px; border-bottom: 1px solid var(--bord); padding-bottom: 8px; }
+main h3 { font-size: 20px; color: var(--bleu-fonce); margin-top: 32px; }
+main h4 { font-size: 17px; color: var(--bleu-fonce); }
+main p { margin: 14px 0; }
+main ul, main ol { padding-left: 26px; }
+main li { margin: 6px 0; }
+main li input { margin-right: 8px; }
+main code {
+  font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+  font-size: .88em;
+  background: var(--code);
+  border: 1px solid #e6e9ee;
+  border-radius: 4px;
+  padding: .12em .35em;
+  color: #b3184a;
+}
+main pre {
+  background: var(--code);
+  border: 1px solid #e3e8ef;
+  border-left: 4px solid var(--bleu);
+  border-radius: 8px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.55;
+  position: relative;
+}
+main pre code { background: none; border: 0; padding: 0; color: #1f2937; font-size: 13.5px; }
+blockquote {
+  margin: 20px 0;
+  padding: 14px 18px;
+  background: #fff8e6;
+  border-left: 4px solid #f0b429;
+  border-radius: 6px;
+  color: #3b3b3b;
+}
+blockquote p { margin: 6px 0; }
+table { width: 100%; border-collapse: collapse; margin: 22px 0; font-size: 14.5px; display: block; overflow-x: auto; }
+thead { background: var(--bleu-fonce); color: #fff; }
+th, td { padding: 9px 12px; border: 1px solid var(--bord); text-align: left; vertical-align: top; }
+tbody tr:nth-child(even) { background: #f2f6fb; }
+hr { border: 0; border-top: 1px solid var(--bord); margin: 36px 0; }
+.copy-btn {
+  position: absolute; top: 8px; right: 8px;
+  font: 600 11px/1 "Segoe UI", sans-serif;
+  background: #fff; color: var(--gris); border: 1px solid var(--bord);
+  border-radius: 5px; padding: 6px 9px; cursor: pointer; opacity: 0; transition: opacity .15s;
+}
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { color: var(--bleu); border-color: var(--bleu); }
+
+footer { background: #0f1c33; color: #c3d2e6; padding: 34px 24px; font-size: 14px; }
+footer .inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+footer a { color: #9cc4ee; }
+
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; gap: 24px; }
+  aside { position: static; max-height: none; border: 1px solid var(--bord); border-radius: 10px; padding: 16px; background: var(--fond-doux); }
+  aside ul { border-left: 0; columns: 2; column-gap: 18px; }
+  aside ul ul { columns: 1; break-inside: avoid; }
+}
+@media print {
+  .hero { background: none; color: #000; padding: 0 0 24px; border-bottom: 3px solid #000; page-break-after: always; }
+  .hero .kicker, .hero .tagline, .hero .meta { color: #333; }
+  .hero .subtitle { color: #222; }
+  .hero blockquote { background: #fff8e6; color: #333; }
+  .hero .cover-note { color: #333; }
+  .badges, .actions, aside, footer .inner a, .copy-btn { display: none !important; }
+  footer { display: none !important; }
+  .layout { display: block; padding: 0; max-width: none; }
+  main h1 { margin-top: 0; }
+  main h2, main h3, main h4 { page-break-after: avoid; }
+  main pre { page-break-inside: auto; }
+  main pre.keep { page-break-inside: avoid; }
+  table, blockquote { page-break-inside: auto; }
+  main pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  tr, li, p { page-break-inside: avoid; }
+  a { color: #000; text-decoration: none; }
+  body { font-size: 10.5pt; line-height: 1.5; }
+  @page { margin: 16mm 15mm; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">Guide pratique · 2026</p>
+    <h1>Git et GitHub</h1>
+    <p class="subtitle">Le guide complet du débutant</p>
+    <p class="tagline">Comprendre, installer, versionner, collaborer — sans jargon inutile</p>
+    <div class="badges"><img src="https://img.shields.io/badge/Git-versionning-F05032?logo=git&logoColor=white" alt="Git"><img src="https://img.shields.io/badge/GitHub-collaboration-181717?logo=github&logoColor=white" alt="GitHub"><img src="https://img.shields.io/badge/niveau-débutant-2E74B5" alt="Niveau débutant"><img src="https://img.shields.io/badge/licence-MIT-green" alt="Licence MIT"></div>
+    <div class="meta">
+      <span><strong>Auteur</strong> · Gaëlle Giroux</span>
+      <span><strong>Niveau</strong> · Débutant</span>
+      <span><strong>Version</strong> · 1.0</span>
+      <span><strong>Mise à jour</strong> · 2 décembre 2026</span>
+    </div>
+    <blockquote>
+<p><strong>En une phrase.</strong> Git enregistre l'histoire de votre projet sur votre ordinateur ; GitHub publie cette histoire et permet de travailler à plusieurs. Ce guide vous fait passer de « je ne sais pas ce qu'est un commit » à « je collabore proprement sur un dépôt ».</p>
+<p><strong>Public</strong> : débutant complet, étudiant, data analyst, autodidacte.
+<strong>Durée de lecture</strong> : environ 1 h 30 en lecture continue ; c'est surtout un guide de référence. <strong>À garder sous la main</strong> : les chapitres 5, 9 et 15 sont ceux que l'on relit le plus.</p>
+</blockquote>
+
+    <div class="actions">
+      <a class="btn" href="Guide_Git_GitHub_Debutant.pdf" download>Télécharger le PDF</a>
+      <a class="btn ghost" href="Guide_Git_GitHub_Debutant.docx" download>Version Word</a>
+      <a class="btn ghost" href="GUIDE_GIT_GITHUB.md" download>Version Markdown</a>
+      <a class="btn ghost" href="#" onclick="window.print(); return false;">Imprimer</a>
+    </div>
+    <p class="cover-note">18 chapitres · 4 annexes · modèles prêts à l'emploi · licence MIT</p>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <p class="toc-title">Sommaire</p>
+    <ul><li><a href="#0-comment-utiliser-ce-guide">0. Comment utiliser ce guide</a></li><li><a href="#1-comprendre-git-et-github">1. Comprendre Git et GitHub</a><ul><li><a href="#11-le-problème-que-git-résout">1.1 Le problème que Git résout</a></li><li><a href="#12-git-et-github-deux-choses-différentes">1.2 Git et GitHub, deux choses différentes</a></li><li><a href="#13-les-trois-zones-de-git">1.3 Les trois zones de Git</a></li><li><a href="#14-le-vocabulaire-indispensable">1.4 Le vocabulaire indispensable</a></li><li><a href="#15-le-trajet-dune-modification">1.5 Le trajet d&#x27;une modification</a></li></ul></li><li><a href="#2-installer-et-configurer-git">2. Installer et configurer Git</a><ul><li><a href="#21-installer-git">2.1 Installer Git</a></li><li><a href="#22-vérifier-linstallation">2.2 Vérifier l&#x27;installation</a></li><li><a href="#23-configurer-son-identité-une-seule-fois-par-machine">2.3 Configurer son identité (une seule fois par machine)</a></li><li><a href="#24-régler-les-fins-de-ligne-important-en-équipe">2.4 Régler les fins de ligne (important en équipe)</a></li><li><a href="#25-choisir-son-éditeur-de-texte">2.5 Choisir son éditeur de texte</a></li><li><a href="#26-sauthentifier-auprès-de-github">2.6 S&#x27;authentifier auprès de GitHub</a></li><li><a href="#27-vérifier-sa-configuration">2.7 Vérifier sa configuration</a></li><li><a href="#28-configurer-github-desktop-alternative-sans-ligne-de-commande">2.8 Configurer GitHub Desktop (alternative sans ligne de commande)</a></li></ul></li><li><a href="#3-créer-son-premier-dépôt">3. Créer son premier dépôt</a><ul><li><a href="#31-les-trois-façons-de-partir">3.1 Les trois façons de partir</a></li><li><a href="#32-scénario-a--créer-le-dépôt-sur-github-recommandé">3.2 Scénario A — Créer le dépôt sur GitHub (recommandé)</a></li><li><a href="#33-scénario-b--démarrer-depuis-un-dossier-local-existant">3.3 Scénario B — Démarrer depuis un dossier local existant</a></li><li><a href="#34-scénario-c--avec-github-desktop">3.4 Scénario C — Avec GitHub Desktop</a></li><li><a href="#35-lerreur-classique--deux-historiques-sans-ancêtre-commun">3.5 L&#x27;erreur classique : deux historiques sans ancêtre commun</a></li></ul></li><li><a href="#4-cloner-un-dépôt-existant">4. Cloner un dépôt existant</a></li><li><a href="#5-le-cycle-de-travail-quotidien">5. Le cycle de travail quotidien</a><ul><li><a href="#51-la-routine-en-six-commandes">5.1 La routine en six commandes</a></li><li><a href="#52-git-status--votre-tableau-de-bord">5.2 git status — votre tableau de bord</a></li><li><a href="#53-git-diff--voir-avant-denregistrer">5.3 git diff — voir avant d&#x27;enregistrer</a></li><li><a href="#54-git-add--choisir-ce-qui-entre-dans-le-commit">5.4 git add — choisir ce qui entre dans le commit</a></li><li><a href="#55-git-commit--enregistrer-une-version">5.5 git commit — enregistrer une version</a></li><li><a href="#56-git-push--publier-sur-github">5.6 git push — publier sur GitHub</a></li><li><a href="#57-git-pull--récupérer-le-travail-des-autres">5.7 git pull — récupérer le travail des autres</a></li><li><a href="#58-exemple-complet--une-journée-de-data-analyst">5.8 Exemple complet — une journée de data analyst</a></li><li><a href="#59-les-commandes-de-tous-les-jours">5.9 Les commandes de tous les jours</a></li></ul></li><li><a href="#6-les-branches">6. Les branches</a><ul><li><a href="#61-pourquoi-utiliser-des-branches">6.1 Pourquoi utiliser des branches</a></li><li><a href="#62-les-commandes-essentielles">6.2 Les commandes essentielles</a></li><li><a href="#63-nommer-ses-branches">6.3 Nommer ses branches</a></li><li><a href="#64-fusionner-une-branche-en-local">6.4 Fusionner une branche en local</a></li><li><a href="#65-le-workflow-github-flow">6.5 Le workflow GitHub Flow</a></li></ul></li><li><a href="#7-les-pull-requests">7. Les Pull Requests</a><ul><li><a href="#71-définition-dune-pull-request">7.1 Définition d&#x27;une Pull Request</a></li><li><a href="#72-créer-une-pull-request-pas-à-pas">7.2 Créer une Pull Request, pas à pas</a></li><li><a href="#73-une-bonne-description-de-pull-request">7.3 Une bonne description de Pull Request</a></li><li><a href="#74-revue-et-corrections">7.4 Revue et corrections</a></li><li><a href="#75-fusionner-et-nettoyer">7.5 Fusionner et nettoyer</a></li><li><a href="#76-cas-particuliers-utiles">7.6 Cas particuliers utiles</a></li></ul></li><li><a href="#8-collaborer-sur-un-projet">8. Collaborer sur un projet</a><ul><li><a href="#81-les-niveaux-daccès-github">8.1 Les niveaux d&#x27;accès GitHub</a></li><li><a href="#82-inviter-un-collaborateur">8.2 Inviter un collaborateur</a></li><li><a href="#83-travailler-à-plusieurs-sur-le-même-dépôt">8.3 Travailler à plusieurs sur le même dépôt</a></li><li><a href="#84-fork-et-upstream">8.4 Fork et upstream</a></li><li><a href="#85-résoudre-un-conflit-pas-à-pas">8.5 Résoudre un conflit, pas à pas</a></li><li><a href="#86-bonnes-pratiques-de-collaboration">8.6 Bonnes pratiques de collaboration</a></li></ul></li><li><a href="#9-les-bonnes-pratiques-git">9. Les bonnes pratiques Git</a><ul><li><a href="#91-un-commit--une-idée">9.1 Un commit = une idée</a></li><li><a href="#92-écrire-un-bon-message-de-commit">9.2 Écrire un bon message de commit</a></li><li><a href="#93-les-dix-règles-dor">9.3 Les dix règles d&#x27;or</a></li><li><a href="#94-ce-quil-ne-faut-jamais-versionner">9.4 Ce qu&#x27;il ne faut jamais versionner</a></li><li><a href="#95-à-quelle-fréquence-committer-et-pousser">9.5 À quelle fréquence committer et pousser</a></li><li><a href="#96-bien-utiliser-gitignore">9.6 Bien utiliser .gitignore</a></li><li><a href="#97-protéger-ses-secrets">9.7 Protéger ses secrets</a></li><li><a href="#98-un-readme-qui-donne-envie">9.8 Un README qui donne envie</a></li><li><a href="#99-structurer-son-dépôt">9.9 Structurer son dépôt</a></li></ul></li><li><a href="#10-les-fichiers-indispensables-dun-dépôt">10. Les fichiers indispensables d&#x27;un dépôt</a></li><li><a href="#11-organiser-un-projet-de-data-analyst-sur-github">11. Organiser un projet de data analyst sur GitHub</a><ul><li><a href="#111-une-arborescence-type">11.1 Une arborescence type</a></li><li><a href="#112-gérer-les-notebooks-jupyter">11.2 Gérer les notebooks Jupyter</a></li><li><a href="#113-gérer-les-données">11.3 Gérer les données</a></li><li><a href="#114-dépendances-et-environnement-python">11.4 Dépendances et environnement Python</a></li><li><a href="#115-exemple-de-readme-pour-un-projet-data">11.5 Exemple de README pour un projet data</a></li></ul></li><li><a href="#12-automatiser-avec-github-actions">12. Automatiser avec GitHub Actions</a><ul><li><a href="#121-à-quoi-ça-sert">12.1 À quoi ça sert</a></li><li><a href="#122-un-premier-workflow">12.2 Un premier workflow</a></li><li><a href="#123-bonnes-pratiques-ci">12.3 Bonnes pratiques CI</a></li></ul></li><li><a href="#13-sécurité">13. Sécurité</a></li><li><a href="#14-dépannage--les-erreurs-du-débutant">14. Dépannage — les erreurs du débutant</a><ul><li><a href="#141-tableau-de-diagnostic-rapide">14.1 Tableau de diagnostic rapide</a></li><li><a href="#142-les-cas-détaillés">14.2 Les cas détaillés</a></li></ul></li><li><a href="#15-aide-mémoire-des-commandes">15. Aide-mémoire des commandes</a><ul><li><a href="#151-configuration">15.1 Configuration</a></li><li><a href="#152-cycle-quotidien">15.2 Cycle quotidien</a></li><li><a href="#153-branches-et-fusion">15.3 Branches et fusion</a></li><li><a href="#154-remotes">15.4 Remotes</a></li><li><a href="#155-annuler-réparer">15.5 Annuler, réparer</a></li></ul></li><li><a href="#16-checklist-du-débutant">16. Checklist du débutant</a><ul><li><a href="#avant-le-premier-commit">Avant le premier commit</a></li><li><a href="#avant-chaque-commit">Avant chaque commit</a></li><li><a href="#avant-chaque-push">Avant chaque push</a></li><li><a href="#avant-chaque-pull-request">Avant chaque Pull Request</a></li><li><a href="#avant-de-rendre-un-dépôt-public">Avant de rendre un dépôt public</a></li></ul></li><li><a href="#17-glossaire">17. Glossaire</a></li><li><a href="#18-ressources-officielles">18. Ressources officielles</a></li><li><a href="#annexe-a--modèle-de-readme">Annexe A — Modèle de README</a></li><li><a href="#annexe-b--modèle-de-pull-request">Annexe B — Modèle de Pull Request</a></li><li><a href="#annexe-c--modèle-de-gitignore-python-et-data">Annexe C — Modèle de .gitignore Python et Data</a></li><li><a href="#annexe-d--modèle-de-messages-de-commit">Annexe D — Modèle de messages de commit</a></li><li><a href="#et-maintenant">Et maintenant</a></li></ul>
+  </aside>
+  <main>
+    <!--
+title: Git et GitHub
+subtitle: Le guide complet du débutant
+tagline: Comprendre, installer, versionner, collaborer — sans jargon inutile
+author: Gaëlle Giroux
+role: Data Analyst en formation
+date: 2 décembre 2026
+version: 1.0
+-->
+
+<h2 id="0-comment-utiliser-ce-guide">0. Comment utiliser ce guide</h2>
+<p>Ce document est une <strong>procédure</strong> : on peut le lire de bout en bout, mais aussi l'ouvrir directement au chapitre dont on a besoin. Il est volontairement plus complet qu'un aide-mémoire, tout en restant accessible sans expérience préalable.</p>
+<p><strong>Conventions de lecture</strong></p>
+<ul>
+<li>Les blocs sur fond gris sont des <strong>commandes à taper dans un terminal</strong>. Le symbole <code>#</code> introduit un commentaire : tout ce qui suit le <code>#</code> sur la ligne est une explication, Git l'ignore.</li>
+<li><code>git status</code> en ligne signale une commande ou un nom de fichier.</li>
+<li>💡 signale une astuce ou un raccourci. ⚠️ signale un piège classique. ✅ signale une bonne pratique à retenir.</li>
+<li>Les valeurs entre chevrons, comme <code>&lt;URL_DU_DEPOT&gt;</code>, sont à remplacer. <strong>Ne tapez pas les chevrons.</strong></li>
+<li>Les exemples utilisent un projet imaginaire, <code>mon-projet</code>, et un dépôt <code>https://github.com/utilisateur/mon-projet.git</code>. Adaptez-les à votre cas.</li>
+</ul>
+<p><strong>Quel terminal utiliser ?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Système</th>
+<th>Terminal conseillé</th>
+<th>Remarque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><strong>Git Bash</strong> (installé avec Git)</td>
+<td>Les commandes de ce guide y fonctionnent telles quelles.</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>PowerShell</td>
+<td>Fonctionne aussi ; quelques commandes système diffèrent.</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Terminal ou iTerm</td>
+<td>Rien à installer de plus si Git est présent.</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Terminal de votre distribution</td>
+<td>Git est souvent déjà installé.</td>
+</tr>
+</tbody>
+</table>
+<p>Ouvrez le terminal <strong>à la racine du projet</strong> (le dossier qui contient vos fichiers). Pour vérifier où vous êtes, tapez <code>pwd</code> (macOS/Linux/Git Bash) ou <code>cd</code> (Windows). Pour vous déplacer : <code>cd chemin/vers/le/dossier</code>.</p>
+<p>⚠️ <strong>Le terminal ne devine rien.</strong> Si Git répond <code>not a git repository</code>, c'est presque toujours que vous n'êtes pas dans le bon dossier, ou que le dossier n'a pas encore été initialisé.</p>
+<p>✅ <strong>Avant de contribuer à un dépôt existant</strong>, lisez toujours <code>README.md</code> puis <code>CONTRIBUTING.md</code> s'il existe : chaque projet a ses conventions (nom des branches, format des commits, commandes de test).</p>
+<h2 id="1-comprendre-git-et-github">1. Comprendre Git et GitHub</h2>
+<h3 id="11-le-problème-que-git-résout">1.1 Le problème que Git résout</h3>
+<p>Sans outil de version, on produit vite ceci :</p>
+<pre class="keep"><code class="language-text">rapport_final.docx
+rapport_final_v2.docx
+rapport_final_v2_corrigé.docx
+rapport_final_v2_corrigé_mail_du_12.docx
+rapport_final_VRAIMENT_final.docx
+</code></pre>
+<p>Quel est le bon fichier ? Qui a modifié quoi ? Comment revenir à la version d'hier ? Comment fusionner le travail de deux personnes ? Personne ne le sait, et une copie perdue est une copie perdue.</p>
+<p>Git répond à ces questions avec trois idées simples :</p>
+<ol>
+<li><strong>Un historique complet.</strong> Chaque enregistrement (un <em>commit</em>) est une photo du projet à un instant donné, avec un auteur, une date, un message et un identifiant unique.</li>
+<li><strong>Des lignes de travail parallèles.</strong> Les <em>branches</em> permettent de tester une idée sans casser la version qui fonctionne.</li>
+<li><strong>Une fusion maîtrisée.</strong> Git sait comparer deux versions et aider à les réunir, même quand plusieurs personnes ont modifié les mêmes fichiers.</li>
+</ol>
+<blockquote>
+<p><strong>Analogie.</strong> Imaginez un jeu vidéo : Git crée une <strong>sauvegarde</strong> à chaque étape importante, vous permet de <strong>recharger</strong> une sauvegarde ancienne et de créer des <strong>chemins alternatifs</strong> pour essayer un niveau sans perdre votre progression.</p>
+</blockquote>
+<h3 id="12-git-et-github-deux-choses-différentes">1.2 Git et GitHub, deux choses différentes</h3>
+<p>C'est la confusion numéro un des débutants. Git et GitHub ne sont pas la même chose.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Git</strong></th>
+<th><strong>GitHub</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nature</td>
+<td>Logiciel de gestion de versions</td>
+<td>Plateforme web d'hébergement et de collaboration</td>
+</tr>
+<tr>
+<td>Où</td>
+<td>Sur votre ordinateur</td>
+<td>Sur Internet (serveurs de GitHub)</td>
+</tr>
+<tr>
+<td>Internet requis</td>
+<td>Non</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Rôle</td>
+<td>Enregistrer l'historique des modifications</td>
+<td>Publier les dépôts, gérer les Pull Requests, les issues, les droits</td>
+</tr>
+<tr>
+<td>Créé par</td>
+<td>Linus Torvalds, en 2005</td>
+<td>Entreprise GitHub (Microsoft), en 2008</td>
+</tr>
+<tr>
+<td>Prix</td>
+<td>Gratuit et open source</td>
+<td>Gratuit pour les projets publics ; offres payantes pour les entreprises</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Analogie.</strong> Git est l'<strong>appareil photo</strong> (il capture les versions) ; GitHub est l'<strong>album partagé en ligne</strong> (il stocke et montre les photos, et permet aux autres d'annoter). On peut très bien utiliser Git sans GitHub, mais GitHub sans Git n'existe pas.</p>
+</blockquote>
+<p><strong>Il existe d'autres plateformes que GitHub</strong> : GitLab, Bitbucket, Codeberg, Gitea. Elles reposent toutes sur Git. Les compétences acquises ici sont donc transférables : seuls les boutons changent.</p>
+<blockquote>
+<p><strong>Git est décentralisé.</strong> Chaque clone contient l'historique complet. Vous pouvez travailler dans le train, sans réseau, puis synchroniser plus tard. GitHub n'est qu'un des dépôts distants possibles, pas le centre unique du projet.</p>
+</blockquote>
+<h3 id="13-les-trois-zones-de-git">1.3 Les trois zones de Git</h3>
+<p>Toute la logique de Git tient dans ce schéma. Prenez le temps de le comprendre : il explique 80 % des commandes.</p>
+<pre class="keep"><code class="language-text">  VOS FICHIERS                ZONE DE PRÉPARATION           HISTORIQUE LOCAL
+  (working directory)         (index / staging)            (dépôt local, .git)
+
+  je modifie un fichier  →    git add       →  fichier  →   git commit    →  commit
+                              « je choisis      prêt          « j'enregistre
+                                ce que je                       la photo »
+                                veux garder »
+
+                                                                    │
+                                                                    │ git push
+                                                                    ▼
+                                                          GITHUB (dépôt distant)
+                                                                    │
+                                                                    │ git pull
+                                                                    ▼
+                                                          votre ordinateur
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Nom technique</th>
+<th>Ce qu'elle contient</th>
+<th>Commande associée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vos fichiers</td>
+<td><em>working tree</em></td>
+<td>L'état actuel du dossier, avec vos modifications non enregistrées</td>
+<td><code>git status</code>, <code>git diff</code></td>
+</tr>
+<tr>
+<td>Zone de préparation</td>
+<td><em>index</em> ou <em>staging area</em></td>
+<td>Ce qui entrera dans le prochain commit</td>
+<td><code>git add</code>, <code>git restore --staged</code></td>
+</tr>
+<tr>
+<td>Historique local</td>
+<td><em>repository</em></td>
+<td>Tous les commits, stockés dans le dossier caché <code>.git/</code></td>
+<td><code>git commit</code>, <code>git log</code></td>
+</tr>
+<tr>
+<td>Dépôt distant</td>
+<td><em>remote</em></td>
+<td>La copie hébergée sur GitHub</td>
+<td><code>git push</code>, <code>git pull</code>, <code>git fetch</code></td>
+</tr>
+</tbody>
+</table>
+<p>💡 <strong>Pourquoi une zone intermédiaire ?</strong> Pour choisir précisément ce que l'on enregistre. Si vous avez corrigé un bug <em>et</em> renommé une variable sans rapport, <code>git add</code> vous permet de ne committer que le bug : l'historique reste lisible.</p>
+<h3 id="14-le-vocabulaire-indispensable">1.4 Le vocabulaire indispensable</h3>
+<table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dépôt</strong> (<em>repository</em>, <em>repo</em>)</td>
+<td>Un projet et tout son historique. Il existe en local et, souvent, sur GitHub.</td>
+</tr>
+<tr>
+<td><strong>Commit</strong></td>
+<td>Un enregistrement de l'état du projet, avec un message et un identifiant unique (SHA).</td>
+</tr>
+<tr>
+<td><strong>Branche</strong> (<em>branch</em>)</td>
+<td>Une ligne de travail indépendante. <code>main</code> est la branche principale.</td>
+</tr>
+<tr>
+<td><strong><code>main</code></strong></td>
+<td>Nom par défaut de la branche principale depuis 2020 (avant : <code>master</code>).</td>
+</tr>
+<tr>
+<td><strong>Remote</strong></td>
+<td>Un dépôt distant nommé. Le plus souvent <code>origin</code>, c'est-à-dire GitHub.</td>
+</tr>
+<tr>
+<td><strong><code>origin</code></strong></td>
+<td>Nom conventionnel du dépôt distant d'origine. Ce n'est pas un mot-clé magique.</td>
+</tr>
+<tr>
+<td><strong>Clone</strong></td>
+<td>Copie locale complète d'un dépôt distant, historique compris.</td>
+</tr>
+<tr>
+<td><strong><code>git add</code></strong></td>
+<td>Placer des modifications dans la zone de préparation.</td>
+</tr>
+<tr>
+<td><strong><code>git commit</code></strong></td>
+<td>Enregistrer le contenu de la zone de préparation dans l'historique local.</td>
+</tr>
+<tr>
+<td><strong><code>git push</code></strong></td>
+<td>Envoyer les commits locaux vers GitHub.</td>
+</tr>
+<tr>
+<td><strong><code>git pull</code></strong></td>
+<td>Récupérer les commits de GitHub et les intégrer à la branche courante.</td>
+</tr>
+<tr>
+<td><strong><code>git fetch</code></strong></td>
+<td>Récupérer les informations de GitHub <strong>sans</strong> modifier vos fichiers.</td>
+</tr>
+<tr>
+<td><strong>Pull Request</strong> (PR)</td>
+<td>Proposition de fusion d'une branche vers une autre, avec discussion et validation.</td>
+</tr>
+<tr>
+<td><strong>Merge</strong></td>
+<td>Fusion de deux branches.</td>
+</tr>
+<tr>
+<td><strong>Conflit</strong></td>
+<td>Situation où Git ne peut pas fusionner seul deux modifications du même passage ; vous tranchez.</td>
+</tr>
+<tr>
+<td><strong>Fork</strong></td>
+<td>Copie d'un dépôt d'autrui dans votre propre compte GitHub.</td>
+</tr>
+<tr>
+<td><strong>Issue</strong></td>
+<td>Ticket de discussion : bug, idée, question, tâche à faire.</td>
+</tr>
+<tr>
+<td><strong>Tag</strong></td>
+<td>Étiquette posée sur un commit (souvent une version, par exemple <code>v1.0.0</code>).</td>
+</tr>
+<tr>
+<td><strong><code>README.md</code></strong></td>
+<td>Fichier de présentation affiché automatiquement sur la page du dépôt.</td>
+</tr>
+<tr>
+<td><strong><code>.gitignore</code></strong></td>
+<td>Liste des fichiers que Git doit ignorer.</td>
+</tr>
+<tr>
+<td><strong>HEAD</strong></td>
+<td>Pointeur vers le commit sur lequel vous êtes actuellement.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="15-le-trajet-dune-modification">1.5 Le trajet d'une modification</h3>
+<p>Voici ce qui se passe concrètement quand vous travaillez :</p>
+<ol>
+<li>Vous <strong>modifiez</strong> un fichier dans votre éditeur (VS Code, PyCharm, Excel… non, pas Excel : Git gère mal les fichiers binaires, nous y reviendrons).</li>
+<li><code>git status</code> vous montre que le fichier est <strong>modifié</strong> (en rouge).</li>
+<li><code>git add fichier.py</code> le place dans la <strong>zone de préparation</strong> (en vert).</li>
+<li><code>git commit -m "message"</code> crée un <strong>commit</strong> dans votre historique local.</li>
+<li><code>git push</code> envoie ce commit sur <strong>GitHub</strong>.</li>
+<li>Un collègue fait <code>git pull</code> et récupère votre travail.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir.</strong> <code>git add</code> ne sauvegarde rien définitivement : il prépare. C'est <code>git commit</code> qui crée la version. Et c'est <code>git push</code> qui la partage.</p>
+</blockquote>
+<h2 id="2-installer-et-configurer-git">2. Installer et configurer Git</h2>
+<h3 id="21-installer-git">2.1 Installer Git</h3>
+<p><strong>Windows</strong></p>
+<ol>
+<li>Téléchargez l'installateur sur <a href="https://git-scm.com/download/win">git-scm.com/download/win</a>.</li>
+<li>Lancez-le en laissant les options par défaut. Elles conviennent à la grande majorité des usages.</li>
+<li>Git Bash est installé en même temps : c'est le terminal que nous conseillons.</li>
+</ol>
+<p>En ligne de commande, avec le gestionnaire de paquets Windows :</p>
+<pre class="keep"><code class="language-bash"># Installer Git avec winget (Windows 10/11)
+winget install --id Git.Git -e --source winget
+</code></pre>
+<p><strong>macOS</strong></p>
+<pre class="keep"><code class="language-bash"># Option 1 : installer les outils de développement Apple, qui contiennent Git
+xcode-select --install
+
+# Option 2 : avec Homebrew
+brew install git
+</code></pre>
+<p><strong>Linux (Debian / Ubuntu)</strong></p>
+<pre class="keep"><code class="language-bash">sudo apt update
+sudo apt install git
+</code></pre>
+<h3 id="22-vérifier-linstallation">2.2 Vérifier l'installation</h3>
+<pre class="keep"><code class="language-bash"># Affiche la version installée. Si une version s'affiche, Git est prêt.
+git --version
+# Exemple de résultat : git version 2.47.1.windows.1
+</code></pre>
+<p>Si le terminal répond <code>command not found</code> ou <code>n'est pas reconnu</code>, fermez puis rouvrez le terminal. Si le problème persiste, Git n'est pas dans le <code>PATH</code> : réinstallez en cochant l'option d'ajout au <code>PATH</code>.</p>
+<h3 id="23-configurer-son-identité-une-seule-fois-par-machine">2.3 Configurer son identité (une seule fois par machine)</h3>
+<p>Git signe chaque commit avec un nom et une adresse e-mail. Ces informations sont <strong>publiques</strong> dans l'historique : utilisez l'adresse associée à votre compte GitHub, ou l'adresse privée que GitHub fournit (<code>PRENOM@users.noreply.github.com</code>).</p>
+<pre class="keep"><code class="language-bash"># Votre nom, tel qu'il apparaîtra dans l'historique
+git config --global user.name &quot;Prénom Nom&quot;
+
+# Votre adresse e-mail GitHub (celle du compte, ou l'adresse noreply)
+git config --global user.email &quot;prenom.nom@example.com&quot;
+
+# Nom de la branche par défaut des nouveaux dépôts : main
+git config --global init.defaultBranch main
+</code></pre>
+<p>⚠️ <strong>Ne mettez jamais de mot de passe, de jeton ou de clé dans ces commandes.</strong> Git ne stocke pas vos identifiants ici.</p>
+<h3 id="24-régler-les-fins-de-ligne-important-en-équipe">2.4 Régler les fins de ligne (important en équipe)</h3>
+<p>Windows et macOS/Linux n'écrivent pas les fins de ligne de la même façon. Sans réglage, Git peut afficher des fichiers entièrement modifiés alors que vous n'avez touché à rien.</p>
+<pre class="keep"><code class="language-bash"># Windows : convertir en CRLF à l'extraction, en LF à l'enregistrement
+git config --global core.autocrlf true
+
+# macOS / Linux : convertir uniquement à l'extraction
+git config --global core.autocrlf input
+</code></pre>
+<p>✅ <strong>La règle d'équipe</strong> doit être fixée dans un fichier <code>.gitattributes</code> à la racine du projet :</p>
+<pre class="keep"><code class="language-text"># .gitattributes — à versionner avec le projet
+* text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+</code></pre>
+<h3 id="25-choisir-son-éditeur-de-texte">2.5 Choisir son éditeur de texte</h3>
+<p>Certaines commandes ouvrent un éditeur (par exemple pour un message de commit sans <code>-m</code>). Pour éviter l'éditeur par défaut peu confortable :</p>
+<pre class="keep"><code class="language-bash"># Utiliser VS Code comme éditeur de commit
+git config --global core.editor &quot;code --wait&quot;
+
+# Ou Notepad++ sous Windows
+git config --global core.editor &quot;'C:/Program Files/Notepad++/notepad++.exe' -multiInst -notepad&quot;
+</code></pre>
+<h3 id="26-sauthentifier-auprès-de-github">2.6 S'authentifier auprès de GitHub</h3>
+<p>GitHub refuse les mots de passe classiques depuis 2021. Deux méthodes sont possibles : <strong>HTTPS</strong> (simple) ou <strong>SSH</strong> (plus confortable à long terme).</p>
+<h4 id="option-a--https-avec-git-credential-manager-recommandé-pour-débuter">Option A — HTTPS avec Git Credential Manager (recommandé pour débuter)</h4>
+<p>Sur Windows, Git Credential Manager est installé avec Git. Au premier <code>git clone</code> ou <code>git push</code>, une fenêtre s'ouvre : connectez-vous à GitHub dans le navigateur et autorisez l'accès. Git mémorise ensuite vos identifiants.</p>
+<p>Si Git vous demande un mot de passe dans le terminal, <strong>ce n'est pas votre mot de passe GitHub</strong> : il faut un <strong>jeton personnel</strong> (<em>Personal Access Token</em>, PAT).</p>
+<ol>
+<li>GitHub → votre avatar → <strong>Settings</strong>.</li>
+<li>Dans le menu de gauche, tout en bas : <strong>Developer settings</strong>.</li>
+<li><strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>.</li>
+<li>Donnez un nom, une date d'expiration courte (30 à 90 jours).</li>
+<li><strong>Repository access</strong> : <em>Only select repositories</em>, puis choisissez le dépôt concerné.</li>
+<li><strong>Permissions</strong> → <em>Repository permissions</em> → <strong>Contents : Read and write</strong>.</li>
+<li>Générez, puis copiez le jeton immédiatement : il ne sera plus affiché.</li>
+</ol>
+<p>Utilisez ce jeton <strong>comme mot de passe</strong> quand Git le demande. Ne le collez jamais dans un fichier du projet.</p>
+<h4 id="option-b--ssh-recommandé-pour-la-suite">Option B — SSH (recommandé pour la suite)</h4>
+<p>Une clé SSH évite de saisir un jeton à chaque opération.</p>
+<pre class="keep"><code class="language-bash"># 1. Vérifier si une clé existe déjà
+ls -al ~/.ssh
+
+# 2. Créer une clé ed25519 (plus moderne et plus sûre que RSA)
+#    Remplacez l'e-mail par celui de votre compte GitHub
+ssh-keygen -t ed25519 -C &quot;prenom.nom@example.com&quot;
+
+# 3. Appuyer sur Entrée pour accepter l'emplacement par défaut,
+#    puis choisir une phrase secrète (recommandé) ou laisser vide.
+
+# 4. Démarrer l'agent SSH
+eval &quot;$(ssh-agent -s)&quot;
+
+# 5. Ajouter la clé à l'agent
+ssh-add ~/.ssh/id_ed25519
+
+# 6. Afficher la clé PUBLIQUE (celle qu'on copie sur GitHub)
+cat ~/.ssh/id_ed25519.pub
+</code></pre>
+<p>Sous Windows PowerShell, <code>cat</code> fonctionne, mais pour copier directement dans le presse-papiers :</p>
+<pre class="keep"><code class="language-powershell"># Copier la clé publique dans le presse-papiers (Windows)
+Get-Content ~/.ssh/id_ed25519.pub | Set-Clipboard
+</code></pre>
+<p>Sous macOS : <code>pbcopy &lt; ~/.ssh/id_ed25519.pub</code>.</p>
+<p>Ensuite, sur GitHub : <strong>Settings</strong> → <strong>SSH and GPG keys</strong> → <strong>New SSH key</strong>. Donnez un titre (par exemple « PC perso »), collez la clé <strong>publique</strong>, validez.</p>
+<pre class="keep"><code class="language-bash"># Tester la connexion. La première fois, tapez « yes » pour accepter l'empreinte.
+ssh -T git@github.com
+# Réponse attendue : Hi utilisateur! You've successfully authenticated...
+</code></pre>
+<p>⚠️ <strong>Ne partagez jamais</strong> le fichier <code>id_ed25519</code> (sans <code>.pub</code>) : c'est la clé privée. Seule la clé <code>.pub</code> se dépose sur GitHub.</p>
+<h3 id="27-vérifier-sa-configuration">2.7 Vérifier sa configuration</h3>
+<pre class="keep"><code class="language-bash"># Afficher toute la configuration, avec le fichier d'origine
+git config --global --list --show-origin
+</code></pre>
+<p>Vous devez y retrouver au minimum <code>user.name</code>, <code>user.email</code> et <code>init.defaultbranch=main</code>.</p>
+<h3 id="28-configurer-github-desktop-alternative-sans-ligne-de-commande">2.8 Configurer GitHub Desktop (alternative sans ligne de commande)</h3>
+<p>Si le terminal vous intimide au début :</p>
+<ol>
+<li>Téléchargez <a href="https://desktop.github.com/">GitHub Desktop</a> et installez-le.</li>
+<li>Connectez-vous avec votre compte GitHub.</li>
+<li><strong>File → Clone repository</strong> pour récupérer un dépôt existant, ou <strong>File → New repository</strong> pour en créer un.</li>
+<li>Les boutons <strong>Fetch origin</strong> et <strong>Push origin</strong> remplacent <code>git pull</code> et <code>git push</code>.</li>
+</ol>
+<p>✅ GitHub Desktop reste un outil sérieux : il utilise Git en coulisses. Apprendre les commandes permet simplement de comprendre ce qui se passe et de travailler partout.</p>
+<h2 id="3-créer-son-premier-dépôt">3. Créer son premier dépôt</h2>
+<h3 id="31-les-trois-façons-de-partir">3.1 Les trois façons de partir</h3>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Méthode conseillée</th>
+<th>Pourquoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Projet neuf, aucun fichier local</td>
+<td><strong>Créer sur GitHub puis cloner</strong></td>
+<td>Le plus simple : GitHub crée le README et le <code>.gitignore</code>.</td>
+</tr>
+<tr>
+<td>Dossier local déjà rempli</td>
+<td><strong>Initialiser en local puis connecter</strong></td>
+<td>On ne perd pas les fichiers existants.</td>
+</tr>
+<tr>
+<td>Vous préférez les boutons</td>
+<td><strong>GitHub Desktop</strong></td>
+<td>Même résultat, sans commandes.</td>
+</tr>
+</tbody>
+</table>
+<p>⚠️ <strong>Ne mélangez pas les deux premières méthodes sur un même projet</strong> : vous créeriez deux historiques sans ancêtre commun. C'est l'erreur la plus fréquente des débutants, et elle se répare, mais autant l'éviter.</p>
+<h3 id="32-scénario-a--créer-le-dépôt-sur-github-recommandé">3.2 Scénario A — Créer le dépôt sur GitHub (recommandé)</h3>
+<p><strong>Sur le site</strong></p>
+<ol>
+<li>Connectez-vous à <a href="https://github.com">github.com</a>.</li>
+<li>Cliquez sur le <strong>+</strong> en haut à droite → <strong>New repository</strong>.</li>
+<li><strong>Repository name</strong> : <code>mon-projet</code> (minuscules, tirets, pas d'espaces).</li>
+<li><strong>Description</strong> : une phrase claire, elle s'affiche sur la page du dépôt.</li>
+<li><strong>Visibility</strong> : <em>Public</em> si vous voulez le montrer (portfolio), <em>Private</em> sinon.</li>
+<li>Cochez <strong>Add a README file</strong>.</li>
+<li>Choisissez <strong>Add .gitignore</strong> → <em>Python</em> si votre projet est en Python.</li>
+<li>Choisissez une <strong>licence</strong> (MIT est un bon défaut pour un projet personnel).</li>
+<li>Cliquez sur <strong>Create repository</strong>.</li>
+</ol>
+<p><strong>Sur votre ordinateur</strong></p>
+<pre class="keep"><code class="language-bash"># 1. Se placer dans le dossier qui contiendra le projet
+cd ~/Documents/Projets
+
+# 2. Cloner le dépôt (l'URL se copie via le bouton vert « Code »)
+git clone https://github.com/utilisateur/mon-projet.git
+
+# 3. Entrer dans le dossier créé
+cd mon-projet
+
+# 4. Vérifier que tout est en ordre
+git status
+# Réponse attendue : On branch main / nothing to commit, working tree clean
+</code></pre>
+<p>Vous pouvez maintenant ajouter vos fichiers, puis suivre le cycle du chapitre 5.</p>
+<h3 id="33-scénario-b--démarrer-depuis-un-dossier-local-existant">3.3 Scénario B — Démarrer depuis un dossier local existant</h3>
+<p>Vous avez déjà un dossier <code>analyse-ventes/</code> avec des fichiers, et vous voulez le publier.</p>
+<p><strong>Étape 1 — Créer un dépôt vide sur GitHub.</strong> Même procédure que ci-dessus, mais <strong>ne cochez rien</strong> : ni README, ni <code>.gitignore</code>, ni licence. Un dépôt totalement vide n'affiche pas d'historique.</p>
+<p><strong>Étape 2 — Initialiser et publier en local.</strong></p>
+<pre><code class="language-bash"># 1. Entrer dans le dossier du projet
+cd ~/Documents/Projets/analyse-ventes
+
+# 2. Initialiser le dépôt avec la branche main
+git init -b main
+
+# 3. Vérifier l'état : les fichiers apparaissent en rouge (non suivis)
+git status
+
+# 4. Créer un .gitignore AVANT d'ajouter quoi que ce soit
+#    (voir section 9.6 et l'annexe C pour un modèle)
+#    Puis ajouter les fichiers à protéger
+git add README.md .gitignore analyse.py
+
+# 5. Relire ce qui va être enregistré : rien de secret, rien d'énorme
+git diff --cached
+
+# 6. Premier commit
+git commit -m &quot;chore: initialise le projet&quot;
+
+# 7. Connecter le dépôt GitHub (l'URL du dépôt vide)
+git remote add origin https://github.com/utilisateur/analyse-ventes.git
+
+# 8. Vérifier que origin pointe au bon endroit
+git remote -v
+
+# 9. Publier et lier la branche locale à la branche distante
+git push -u origin main
+</code></pre>
+<p>💡 <code>git push -u origin main</code> ne se fait qu'<strong>une fois</strong>. Le <code>-u</code> (pour <em>upstream</em>) mémorise la destination : ensuite, <code>git push</code> suffit.</p>
+<h3 id="34-scénario-c--avec-github-desktop">3.4 Scénario C — Avec GitHub Desktop</h3>
+<ol>
+<li><strong>File → New repository</strong>.</li>
+<li>Choisissez un nom, un dossier local, cochez éventuellement « Initialize with a README » et un <code>.gitignore</code> Python.</li>
+<li>Cliquez sur <strong>Create repository</strong>.</li>
+<li>En haut, cliquez sur <strong>Publish repository</strong>. Décochez « Keep this code private » si vous voulez un dépôt public.</li>
+<li>Le dépôt apparaît sur votre compte GitHub.</li>
+</ol>
+<h3 id="35-lerreur-classique--deux-historiques-sans-ancêtre-commun">3.5 L'erreur classique : deux historiques sans ancêtre commun</h3>
+<p>Symptôme, au moment du <code>git push</code> :</p>
+<pre class="keep"><code class="language-text">! [rejected]        main -&gt; main (fetch first)
+error: failed to push some refs to 'https://github.com/...'
+hint: Updates were rejected because the remote contains work that you do not have locally.
+</code></pre>
+<p><strong>Cause</strong> : vous avez coché « Add a README » sur GitHub <strong>et</strong> créé un commit en local. Les deux historiques sont indépendants.</p>
+<p><strong>Solution simple : fusionner les deux historiques</strong></p>
+<pre class="keep"><code class="language-bash"># Récupérer l'historique GitHub et le fusionner avec le vôtre
+git pull origin main --allow-unrelated-histories --no-edit
+
+# Résoudre les éventuels conflits (le README, souvent), puis :
+git push -u origin main
+</code></pre>
+<p><strong>Alternative : rebaser pour un historique linéaire</strong></p>
+<pre class="keep"><code class="language-bash"># 1. Récupérer l'historique GitHub sans l'intégrer
+git fetch origin
+
+# 2. Rejouer votre commit local au-dessus de celui de GitHub
+git rebase origin/main
+
+# 3. Pousser
+git push -u origin main
+</code></pre>
+<p>⚠️ <strong>Ne tapez pas <code>git push --force</code> pour « régler » ce problème</strong> : vous écraseriez l'historique distant, et potentiellement le travail d'autres personnes.</p>
+<h2 id="4-cloner-un-dépôt-existant">4. Cloner un dépôt existant</h2>
+<p>Cloner, c'est télécharger un dépôt <strong>avec tout son historique</strong>, et le relier automatiquement à GitHub.</p>
+<pre class="keep"><code class="language-bash"># 1. Se placer dans le dossier parent
+cd ~/Documents/Projets
+
+# 2. Cloner (URL HTTPS ou SSH, via le bouton vert « Code » sur GitHub)
+git clone https://github.com/organisation/depot.git
+
+# 3. Entrer dans le dossier
+cd depot
+
+# 4. Vérifier l'état et la connexion
+git status
+git remote -v
+git branch --show-current
+</code></pre>
+<p>Résultat attendu de <code>git remote -v</code> :</p>
+<pre class="keep"><code class="language-text">origin  https://github.com/organisation/depot.git (fetch)
+origin  https://github.com/organisation/depot.git (push)
+</code></pre>
+<p><strong>Quelques variantes utiles</strong></p>
+<pre class="keep"><code class="language-bash"># Cloner dans un dossier portant un autre nom
+git clone https://github.com/organisation/depot.git mon-dossier
+
+# Cloner une seule branche (utile pour un très gros dépôt)
+git clone --branch dev --single-branch https://github.com/organisation/depot.git
+
+# Cloner sans tout l'historique (clone superficiel, pour consulter rapidement)
+git clone --depth 1 https://github.com/organisation/depot.git
+
+# Récupérer aussi les sous-modules, si le projet en utilise
+git clone --recurse-submodules https://github.com/organisation/depot.git
+</code></pre>
+<p><strong>Après un clone, prenez l'habitude de :</strong></p>
+<ol>
+<li>Lire <code>README.md</code>, puis <code>CONTRIBUTING.md</code> s'il existe.</li>
+<li>Identifier les versions de Python, Node, etc. demandées.</li>
+<li>Créer un environnement isolé et installer les dépendances (voir chapitre 11).</li>
+<li>Vérifier si le projet utilise Git LFS (<code>git lfs install</code>) ou des sous-modules.</li>
+<li><strong>Ne pas exécuter un script inconnu</strong> sans l'avoir lu, surtout s'il vient d'une source non fiable.</li>
+</ol>
+<p>💡 Un <code>git clone</code> ne télécharge <strong>pas</strong> les fichiers ignorés (secrets, données locales, environnements virtuels). C'est normal : il faudra peut-être recréer un <code>.env</code> à partir du <code>.env.example</code> et réinstaller les dépendances.</p>
+<h2 id="5-le-cycle-de-travail-quotidien">5. Le cycle de travail quotidien</h2>
+<p>C'est le cœur du guide. 90 % de votre usage de Git tient dans ce chapitre.</p>
+<h3 id="51-la-routine-en-six-commandes">5.1 La routine en six commandes</h3>
+<pre class="keep"><code class="language-bash"># 1. Où en suis-je ?
+git status
+
+# 2. Me mettre à jour (avant de commencer à travailler)
+git pull
+
+# 3. Travailler... puis regarder ce que j'ai changé
+git diff
+
+# 4. Choisir ce que j'enregistre
+git add fichier.py
+
+# 5. Enregistrer une version avec un message clair
+git commit -m &quot;feat: ajoute le calcul de la marge&quot;
+
+# 6. Publier sur GitHub
+git push
+</code></pre>
+<blockquote>
+<p><strong>Retenez l'ordre.</strong> <code>status</code> → <code>pull</code> → travail → <code>diff</code> → <code>add</code> → <code>commit</code> → <code>push</code>. Avec le temps, cela devient un réflexe.</p>
+</blockquote>
+<h3 id="52-git-status--votre-tableau-de-bord">5.2 <code>git status</code> — votre tableau de bord</h3>
+<pre class="keep"><code class="language-bash">git status
+</code></pre>
+<p>Exemple de sortie :</p>
+<pre class="keep"><code class="language-text">On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes to be committed:          # en vert : prêt pour le commit
+  (use &quot;git restore --staged &lt;file&gt;...&quot; to unstage)
+        modified:   src/analyse.py
+
+Changes not staged for commit:    # en rouge : modifié mais pas préparé
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+        modified:   README.md
+
+Untracked files:                  # en rouge : jamais suivi par Git
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+        rapport.csv
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Mention</th>
+<th>Signification</th>
+<th>Que faire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Untracked</em></td>
+<td>Fichier jamais ajouté à Git</td>
+<td><code>git add</code> s'il doit être versionné, sinon <code>.gitignore</code></td>
+</tr>
+<tr>
+<td><em>Modified</em> (non staged)</td>
+<td>Fichier suivi, modifié, pas préparé</td>
+<td><code>git add</code> après relecture</td>
+</tr>
+<tr>
+<td><em>Changes to be committed</em></td>
+<td>Fichier dans la zone de préparation</td>
+<td>Prêt pour <code>git commit</code></td>
+</tr>
+<tr>
+<td><em>nothing to commit, working tree clean</em></td>
+<td>Aucune modification en attente</td>
+<td>Tout est enregistré</td>
+</tr>
+</tbody>
+</table>
+<p>La version courte, très pratique :</p>
+<pre class="keep"><code class="language-bash"># Statut compact : une ligne par fichier
+git status --short
+# M  = modifié et préparé    MM = modifié + re-modifié après add
+# A  = nouveau et préparé    ?? = non suivi
+</code></pre>
+<p>💡 <strong>Lancez <code>git status</code> tout le temps.</strong> C'est gratuit, sans risque, et cela évite 90 % des erreurs.</p>
+<h3 id="53-git-diff--voir-avant-denregistrer">5.3 <code>git diff</code> — voir avant d'enregistrer</h3>
+<pre class="keep"><code class="language-bash"># Différences entre vos fichiers et la dernière version enregistrée
+git diff
+
+# Différences entre la zone de préparation et le dernier commit
+# (ce qui va réellement partir dans le commit)
+git diff --cached
+
+# Tout ce qui a changé depuis le dernier commit (préparé + non préparé)
+git diff HEAD
+
+# Seulement les noms de fichiers concernés
+git diff --name-only
+</code></pre>
+<p>Dans la sortie, les lignes précédées de <code>+</code> sont ajoutées, celles précédées de <code>-</code> sont supprimées. Les lignes <code>@@ ... @@</code> indiquent l'emplacement du bloc modifié.</p>
+<p>✅ <strong>Relisez <code>git diff --cached</code> avant chaque commit.</strong> C'est le dernier filet de sécurité contre un secret ou un fichier indésirable.</p>
+<h3 id="54-git-add--choisir-ce-qui-entre-dans-le-commit">5.4 <code>git add</code> — choisir ce qui entre dans le commit</h3>
+<pre class="keep"><code class="language-bash"># Ajouter un fichier précis (la méthode recommandée)
+git add src/analyse.py
+
+# Ajouter un dossier entier
+git add tests/
+
+# Ajouter tous les fichiers modifiés et nouveaux du dossier courant
+# ⚠️ À faire seulement après avoir vérifié git status
+git add .
+
+# Ajouter tout, y compris les suppressions
+git add -A
+
+# Choisir interactivement des morceaux de fichiers (hunk par hunk)
+git add -p
+</code></pre>
+<p>⚠️ <strong><code>git add .</code> est pratique, mais dangereux sans <code>.gitignore</code>.</strong> Il peut embarquer un <code>.env</code>, un dossier <code>.venv/</code>, un fichier de données de 2 Go ou une capture d'écran inutile. Vérifiez toujours avec <code>git status</code> <strong>avant</strong>.</p>
+<p>Pour retirer un fichier de la zone de préparation sans perdre vos modifications :</p>
+<pre class="keep"><code class="language-bash">git restore --staged fichier.py
+</code></pre>
+<h3 id="55-git-commit--enregistrer-une-version">5.5 <code>git commit</code> — enregistrer une version</h3>
+<pre class="keep"><code class="language-bash"># Commit avec un message sur une ligne
+git commit -m &quot;feat: ajoute l'export CSV des ventes&quot;
+
+# Commit avec un message détaillé (plusieurs -m créent des paragraphes)
+git commit -m &quot;fix: corrige le calcul de TVA&quot; -m &quot;Le taux était appliqué deux fois sur les lignes négatives. Ajout d'un test de non-régression.&quot;
+</code></pre>
+<p>Un bon message de commit répond à <strong>pourquoi</strong>, pas seulement à <strong>quoi</strong> : le code montre déjà le « quoi ».</p>
+<pre class="keep"><code class="language-text">✅ feat: ajoute le filtre par région dans le tableau de bord
+✅ fix: évite une division par zéro quand le panier est vide
+✅ docs: documente l'installation sous Windows
+
+❌ update
+❌ modifs
+❌ ça marche enfin
+❌ asdf
+</code></pre>
+<p>Nous détaillons la convention dans le chapitre 9.</p>
+<p><strong>Corriger le dernier commit</strong> (uniquement s'il n'est pas encore publié) :</p>
+<pre class="keep"><code class="language-bash"># Ajouter un fichier oublié au dernier commit, sans changer le message
+git add fichier_oublie.py
+git commit --amend --no-edit
+
+# Modifier le message du dernier commit
+git commit --amend -m &quot;feat: message corrigé&quot;
+</code></pre>
+<p>⚠️ <code>--amend</code> <strong>remplace</strong> le commit : son identifiant change. Ne l'utilisez jamais sur un commit déjà poussé et partagé.</p>
+<h3 id="56-git-push--publier-sur-github">5.6 <code>git push</code> — publier sur GitHub</h3>
+<pre class="keep"><code class="language-bash"># Premier envoi d'une branche : lier la branche locale à la branche distante
+git push -u origin ma-branche
+
+# Ensuite, simplement
+git push
+</code></pre>
+<p><strong>Si le push est refusé</strong> :</p>
+<pre class="keep"><code class="language-text">! [rejected]  main -&gt; main (fetch first)
+</code></pre>
+<p>Cela signifie que GitHub contient des commits que vous n'avez pas. La bonne réaction :</p>
+<pre class="keep"><code class="language-bash"># 1. Récupérer et intégrer les changements distants
+git pull --ff-only
+
+# 2. Si des conflits apparaissent, les résoudre (chapitre 8.5)
+
+# 3. Pousser à nouveau
+git push
+</code></pre>
+<p>⚠️ <strong><code>git push --force</code> n'est pas une solution.</strong> Il écrase l'historique distant et peut détruire le travail de vos collègues. Si vous devez vraiment réécrire une branche personnelle, utilisez <code>--force-with-lease</code>, qui refuse l'opération si quelqu'un a poussé entre-temps.</p>
+<h3 id="57-git-pull--récupérer-le-travail-des-autres">5.7 <code>git pull</code> — récupérer le travail des autres</h3>
+<pre class="keep"><code class="language-bash"># Récupérer et intégrer la branche suivie
+git pull
+
+# Variante plus sûre : échouer si les historiques ont divergé,
+# plutôt que de créer un merge inattendu
+git pull --ff-only
+
+# Récupérer sans modifier vos fichiers (puis inspecter)
+git fetch origin
+git log --oneline HEAD..origin/main
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Récupère</th>
+<th>Modifie vos fichiers</th>
+<th>Quand l'utiliser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git fetch</code></td>
+<td>Oui</td>
+<td>Non</td>
+<td>Pour voir ce qui a changé avant d'intégrer</td>
+</tr>
+<tr>
+<td><code>git pull</code></td>
+<td>Oui</td>
+<td>Oui (merge ou rebase)</td>
+<td>Pour mettre à jour votre branche</td>
+</tr>
+<tr>
+<td><code>git pull --ff-only</code></td>
+<td>Oui</td>
+<td>Oui, seulement si avance rapide</td>
+<td>La valeur sûre au quotidien</td>
+</tr>
+</tbody>
+</table>
+<p>💡 <strong>Prenez l'habitude de faire <code>git pull</code> avant de commencer à travailler</strong>, et avant de pousser. Cela réduit fortement les conflits.</p>
+<h3 id="58-exemple-complet--une-journée-de-data-analyst">5.8 Exemple complet — une journée de data analyst</h3>
+<p>Contexte : vous travaillez sur un projet d'analyse des ventes. Vous voulez ajouter un graphique mensuel.</p>
+<pre class="keep"><code class="language-bash"># --- MATIN : se mettre à jour ---
+cd ~/Documents/Projets/analyse-ventes
+git status                      # je vérifie que je n'ai rien en cours
+git pull --ff-only              # je récupère les éventuels changements
+
+# --- TRAVAIL : je modifie mes fichiers dans VS Code ---
+# notebooks/analyse_ventes.ipynb  (nouveau graphique)
+# src/nettoyage.py                (petite correction)
+
+# --- JE REGARDE CE QUE J'AI FAIT ---
+git status                      # quels fichiers ont changé ?
+git diff                        # le détail des modifications
+
+# --- JE PRÉPARE ET J'ENREGISTRE ---
+git add notebooks/analyse_ventes.ipynb src/nettoyage.py
+git diff --cached               # relecture finale : aucun secret, aucun déchet
+git commit -m &quot;feat: ajoute le graphique des ventes mensuelles&quot;
+
+# --- JE PUBLIE ---
+git push
+</code></pre>
+<p>Si vous travaillez sur une branche dédiée (recommandé, voir chapitre 6) :</p>
+<pre class="keep"><code class="language-bash">git switch -c feat/graphique-mensuel
+# ... travail, add, commit ...
+git push -u origin feat/graphique-mensuel
+# Puis ouvrir une Pull Request sur GitHub
+</code></pre>
+<h3 id="59-les-commandes-de-tous-les-jours">5.9 Les commandes de tous les jours</h3>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voir l'état</td>
+<td><code>git status</code></td>
+</tr>
+<tr>
+<td>Voir les modifications</td>
+<td><code>git diff</code></td>
+</tr>
+<tr>
+<td>Préparer un fichier</td>
+<td><code>git add fichier</code></td>
+</tr>
+<tr>
+<td>Enregistrer</td>
+<td><code>git commit -m "type: message"</code></td>
+</tr>
+<tr>
+<td>Publier</td>
+<td><code>git push</code></td>
+</tr>
+<tr>
+<td>Récupérer</td>
+<td><code>git pull --ff-only</code></td>
+</tr>
+<tr>
+<td>Voir l'historique</td>
+<td><code>git log --oneline --graph -10</code></td>
+</tr>
+<tr>
+<td>Changer de branche</td>
+<td><code>git switch nom</code></td>
+</tr>
+<tr>
+<td>Créer une branche</td>
+<td><code>git switch -c nom</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-les-branches">6. Les branches</h2>
+<h3 id="61-pourquoi-utiliser-des-branches">6.1 Pourquoi utiliser des branches</h3>
+<p>Une branche est une <strong>ligne de travail indépendante</strong>. Vous pouvez y modifier, casser, expérimenter : la branche <code>main</code> reste intacte. Une fois le travail terminé et validé, vous fusionnez la branche dans <code>main</code>.</p>
+<blockquote>
+<p><strong>Analogie.</strong> <code>main</code> est la version publiée d'un livre. Une branche est un <strong>brouillon</strong> : vous écrivez, raturez, réécrivez, puis vous intégrez proprement le chapitre final.</p>
+</blockquote>
+<p>Utilisations typiques :</p>
+<ul>
+<li>développer une fonctionnalité sans perturber les autres ;</li>
+<li>corriger un bug urgent sans embarquer le travail en cours ;</li>
+<li>préparer une version de démonstration pour un portfolio ;</li>
+<li>faire relire son code avant intégration (via une Pull Request).</li>
+</ul>
+<h3 id="62-les-commandes-essentielles">6.2 Les commandes essentielles</h3>
+<pre><code class="language-bash"># Lister les branches locales (* = branche courante)
+git branch
+
+# Lister les branches locales ET distantes
+git branch -a
+
+# Créer une branche et basculer dessus immédiatement
+git switch -c feat/nouvelle-fonctionnalite
+
+# Basculer sur une branche existante
+git switch main
+
+# Ancienne syntaxe encore très répandue (équivalent)
+git checkout main
+
+# Voir la branche courante seulement
+git branch --show-current
+
+# Renommer la branche courante
+git branch -m nouveau-nom
+
+# Supprimer une branche locale déjà fusionnée
+git branch -d feat/nouvelle-fonctionnalite
+
+# Forcer la suppression (si le travail n'a pas été fusionné)
+git branch -D feat/nouvelle-fonctionnalite
+
+# Supprimer la branche distante (après fusion de la PR, en général via GitHub)
+git push origin --delete feat/nouvelle-fonctionnalite
+</code></pre>
+<p>⚠️ <strong>Ne supprimez pas une branche dont le travail n'a pas été fusionné</strong> sans être sûr de vous. En cas de doute, <code>git branch -d</code> refuse : c'est une protection, pas un bug.</p>
+<h3 id="63-nommer-ses-branches">6.3 Nommer ses branches</h3>
+<p>Un nom de branche doit dire <strong>ce qu'on y fait</strong>. Utilisez des minuscules, des tirets, pas d'espaces, pas d'accents de préférence, et <strong>jamais d'information confidentielle</strong> (nom de client, mot de passe, numéro de ticket sensible).</p>
+<table>
+<thead>
+<tr>
+<th>Préfixe</th>
+<th>Usage</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feat/</code></td>
+<td>Nouvelle fonctionnalité</td>
+<td><code>feat/export-csv</code></td>
+</tr>
+<tr>
+<td><code>fix/</code></td>
+<td>Correction de bug</td>
+<td><code>fix/42-division-zero</code></td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>Documentation</td>
+<td><code>docs/guide-installation</code></td>
+</tr>
+<tr>
+<td><code>refactor/</code></td>
+<td>Réorganisation sans changement de comportement</td>
+<td><code>refactor/nettoyage-config</code></td>
+</tr>
+<tr>
+<td><code>test/</code></td>
+<td>Ajout ou correction de tests</td>
+<td><code>test/fichier-vide</code></td>
+</tr>
+<tr>
+<td><code>chore/</code></td>
+<td>Maintenance, dépendances, outillage</td>
+<td><code>chore/maj-dependances</code></td>
+</tr>
+<tr>
+<td><code>hotfix/</code></td>
+<td>Correction urgente en production</td>
+<td><code>hotfix/1.8.1</code></td>
+</tr>
+</tbody>
+</table>
+<p>❌ À éviter : <code>test</code>, <code>nouveau</code>, <code>branche1</code>, <code>modifs</code>, <code>gaelle</code>, <code>tmp</code>.</p>
+<h3 id="64-fusionner-une-branche-en-local">6.4 Fusionner une branche en local</h3>
+<pre class="keep"><code class="language-bash"># 1. Se placer sur la branche de destination
+git switch main
+
+# 2. Se mettre à jour
+git pull --ff-only
+
+# 3. Fusionner la branche terminée
+git merge feat/graphique-mensuel
+
+# 4. Publier le résultat
+git push
+</code></pre>
+<p>Deux cas de figure :</p>
+<ul>
+<li><strong>Avance rapide</strong> (<em>fast-forward</em>) : <code>main</code> n'a pas bougé depuis la création de la branche. Git déplace simplement le pointeur, sans commit supplémentaire.</li>
+<li><strong>Fusion à trois points</strong> (<em>three-way merge</em>) : <code>main</code> a avancé. Git crée un commit de fusion. Pour forcer un commit de fusion même en avance rapide (utile pour garder la trace d'une PR) :</li>
+</ul>
+<pre class="keep"><code class="language-bash">git merge --no-ff feat/graphique-mensuel
+</code></pre>
+<p>En cas de conflit, Git s'arrête et vous demande de trancher : voir le chapitre 8.5.</p>
+<h3 id="65-le-workflow-github-flow">6.5 Le workflow GitHub Flow</h3>
+<p>C'est le flux de travail le plus simple et le plus répandu, parfait pour débuter.</p>
+<ol>
+<li><code>main</code> reste <strong>toujours fonctionnelle</strong> et protégée.</li>
+<li>On crée une <strong>branche courte</strong> à partir de <code>main</code> à jour.</li>
+<li>On fait des <strong>commits petits et cohérents</strong>.</li>
+<li>On <strong>pousse</strong> la branche et on ouvre une <strong>Pull Request</strong>.</li>
+<li>On traite les <strong>retours</strong> et on attend les <strong>contrôles automatiques</strong>.</li>
+<li>On <strong>fusionne</strong> (merge ou squash), puis on <strong>supprime la branche</strong>.</li>
+</ol>
+<pre class="keep"><code class="language-text">main      ──●──────────────●────────────●──▶
+              \            /            /
+feat/x         ●──●──●────●            /
+                                      /
+fix/y                                 ●──●
+</code></pre>
+<h2 id="7-les-pull-requests">7. Les Pull Requests</h2>
+<h3 id="71-définition-dune-pull-request">7.1 Définition d'une Pull Request</h3>
+<p>Une <strong>Pull Request</strong> (PR, parfois « demande de fusion ») est une proposition : « voici ma branche, voici ce qu'elle change, est-ce que je peux l'intégrer dans <code>main</code> ? »</p>
+<p>Elle permet :</p>
+<ul>
+<li>de <strong>voir le diff</strong> complet avant fusion ;</li>
+<li>de <strong>discuter</strong> ligne par ligne ;</li>
+<li>de <strong>faire relire</strong> par un collègue ;</li>
+<li>de lancer des <strong>tests automatiques</strong> ;</li>
+<li>de garder une <strong>trace</strong> de la décision et du pourquoi.</li>
+</ul>
+<p>✅ Même en solo, ouvrir une PR est une excellente habitude : elle vous force à relire votre travail et documente vos choix.</p>
+<h3 id="72-créer-une-pull-request-pas-à-pas">7.2 Créer une Pull Request, pas à pas</h3>
+<p><strong>1. Pousser sa branche</strong> (si ce n'est pas déjà fait) :</p>
+<pre class="keep"><code class="language-bash">git status
+git add .
+git commit -m &quot;feat: ajoute le graphique mensuel&quot;
+git push -u origin feat/graphique-mensuel
+</code></pre>
+<p><strong>2. Sur GitHub</strong>, un bandeau jaune apparaît souvent : <strong>Compare &amp; pull request</strong>. Sinon, onglet <strong>Pull requests</strong> → <strong>New pull request</strong>.</p>
+<p><strong>3. Choisir les branches</strong> :</p>
+<ul>
+<li><strong>base</strong> : la branche de destination, en général <code>main</code> ;</li>
+<li><strong>compare</strong> : votre branche, <code>feat/graphique-mensuel</code>.</li>
+</ul>
+<p>Vérifiez le diff affiché : uniquement vos modifications, pas de fichier parasite.</p>
+<p><strong>4. Rédiger un titre clair</strong> (même convention que les commits) et une description utile.</p>
+<p><strong>5. Créer</strong> : <strong>Create pull request</strong>.</p>
+<p><strong>6. Suivre les contrôles</strong> en bas de la PR : tests, lint, build. Un ✅ vert signifie que tout est passé ; un ❌ rouge demande une correction.</p>
+<h3 id="73-une-bonne-description-de-pull-request">7.3 Une bonne description de Pull Request</h3>
+<table>
+<thead>
+<tr>
+<th>Rubrique</th>
+<th>Contenu attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Contexte</strong></td>
+<td>Quel besoin, quel problème, quel lien vers une issue (<code>Closes #12</code>).</td>
+</tr>
+<tr>
+<td><strong>Solution</strong></td>
+<td>Ce qui a été fait, et pourquoi cette approche.</td>
+</tr>
+<tr>
+<td><strong>Vérifications</strong></td>
+<td>Commandes lancées et résultats réels (« tests : 42 passés »).</td>
+</tr>
+<tr>
+<td><strong>Impact</strong></td>
+<td>Risques, compatibilité, migration, limites connues.</td>
+</tr>
+<tr>
+<td><strong>Visuel</strong></td>
+<td>Capture d'écran si l'interface change.</td>
+</tr>
+</tbody>
+</table>
+<p>Exemple :</p>
+<pre class="keep"><code class="language-markdown">## Contexte
+Le tableau de bord n'affiche que le total annuel. Les utilisateurs demandent
+une vue mensuelle pour repérer les pics d'activité. Closes #42.
+
+## Solution
+- Ajout d'un graphique en barres dans `notebooks/analyse_ventes.ipynb`
+- Agrégation mensuelle dans `src/agregation.py`
+- Test sur un jeu de données vide
+
+## Vérifications
+- [x] `pytest -q` → 12 tests passés
+- [x] Vérification manuelle sur les données 2024 et 2025
+- [x] Aucun fichier de données ajouté au dépôt
+
+## Impact
+Aucune migration nécessaire. Les exports CSV existants restent compatibles.
+</code></pre>
+<p>💡 Un modèle prêt à copier se trouve dans <code>modeles/pull_request_template.md</code>, et dans l'annexe B de ce guide.</p>
+<h3 id="74-revue-et-corrections">7.4 Revue et corrections</h3>
+<ul>
+<li>Un relecteur commente des lignes, propose des suggestions, demande des changements.</li>
+<li>Vous corrigez <strong>sur la même branche</strong>, puis <code>git push</code> : la PR se met à jour <strong>automatiquement</strong>, pas besoin d'en créer une nouvelle.</li>
+<li>Répondez aux commentaires, marquez-les comme résolus (<strong>Resolve conversation</strong>) quand c'est réglé.</li>
+<li>Quand tout est validé, le bouton <strong>Merge pull request</strong> devient actif.</li>
+</ul>
+<p>✅ <strong>Ne prenez pas les remarques personnellement.</strong> Une revue porte sur le code, pas sur la personne. Et réciproquement : soyez précis, bienveillant et factuel quand vous relisez.</p>
+<h3 id="75-fusionner-et-nettoyer">7.5 Fusionner et nettoyer</h3>
+<p>Trois stratégies principales :</p>
+<table>
+<thead>
+<tr>
+<th>Stratégie</th>
+<th>Effet</th>
+<th>Quand l'utiliser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Merge commit</strong></td>
+<td>Conserve tous les commits et ajoute un commit de fusion</td>
+<td>Historique détaillé, équipe qui veut voir la topologie</td>
+</tr>
+<tr>
+<td><strong>Squash and merge</strong></td>
+<td>Regroupe tous les commits de la branche en <strong>un seul</strong></td>
+<td>Branche avec beaucoup de petits commits « wip »</td>
+</tr>
+<tr>
+<td><strong>Rebase and merge</strong></td>
+<td>Rejoue les commits sur <code>main</code>, sans commit de fusion</td>
+<td>Historique linéaire, commits déjà propres</td>
+</tr>
+</tbody>
+</table>
+<p>Le choix dépend de la convention du projet. En cas de doute, <strong>demandez</strong> ou lisez <code>CONTRIBUTING.md</code>.</p>
+<p>Après la fusion :</p>
+<pre class="keep"><code class="language-bash"># 1. Revenir sur main
+git switch main
+
+# 2. Récupérer la fusion
+git pull --ff-only
+
+# 3. Supprimer la branche locale devenue inutile
+git branch -d feat/graphique-mensuel
+
+# 4. Nettoyer les références distantes supprimées
+git fetch --prune
+</code></pre>
+<p>Sur GitHub, cliquez sur <strong>Delete branch</strong> après la fusion : cela évite d'accumuler des branches mortes.</p>
+<h3 id="76-cas-particuliers-utiles">7.6 Cas particuliers utiles</h3>
+<ul>
+<li><strong>Brouillon</strong> : créez la PR en <strong>Draft</strong> pour signaler « pas encore prêt à relire ». Cliquez ensuite sur <strong>Ready for review</strong>.</li>
+<li><strong>PR depuis un fork</strong> : la branche source appartient à votre fork, la cible au dépôt original.</li>
+<li><strong>Petites corrections</strong> : sur GitHub, l'édition directe d'un fichier propose de créer une branche et une PR en quelques clics. Pratique pour corriger une faute dans un README.</li>
+<li><strong>PR en solo</strong> : ouvrez-la quand même, relisez le diff, puis fusionnez. Vous garderez un historique clair.</li>
+</ul>
+<h2 id="8-collaborer-sur-un-projet">8. Collaborer sur un projet</h2>
+<h3 id="81-les-niveaux-daccès-github">8.1 Les niveaux d'accès GitHub</h3>
+<table>
+<thead>
+<tr>
+<th>Rôle</th>
+<th>Peut lire</th>
+<th>Peut proposer des PR</th>
+<th>Peut pousser sur le dépôt</th>
+<th>Peut gérer les paramètres</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Read</strong></td>
+<td>Oui</td>
+<td>Non (mais peut forker)</td>
+<td>Non</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><strong>Triage</strong></td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Non</td>
+<td>Partiellement (issues)</td>
+</tr>
+<tr>
+<td><strong>Write</strong></td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><strong>Maintain</strong></td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Partiellement</td>
+</tr>
+<tr>
+<td><strong>Admin</strong></td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Oui</td>
+</tr>
+</tbody>
+</table>
+<p>✅ <strong>Principe du moindre privilège</strong> : donnez le niveau minimal nécessaire. Un contributeur occasionnel n'a pas besoin d'être admin.</p>
+<h3 id="82-inviter-un-collaborateur">8.2 Inviter un collaborateur</h3>
+<ol>
+<li>Sur la page du dépôt : <strong>Settings</strong>.</li>
+<li>Menu de gauche : <strong>Collaborators</strong> (ou <strong>Access</strong> selon l'interface).</li>
+<li><strong>Add people</strong>, saisissez le nom d'utilisateur ou l'e-mail.</li>
+<li>Choisissez le rôle (<strong>Write</strong> suffit généralement).</li>
+<li>L'invité reçoit une notification et doit accepter.</li>
+</ol>
+<p>Pour un projet de groupe, une <strong>organisation</strong> GitHub est souvent plus propre : elle permet de gérer des équipes et des droits par dépôt.</p>
+<h3 id="83-travailler-à-plusieurs-sur-le-même-dépôt">8.3 Travailler à plusieurs sur le même dépôt</h3>
+<p>Quelques règles simples évitent l'essentiel des problèmes :</p>
+<ol>
+<li><strong>Toujours <code>git pull</code> avant de commencer</strong> et avant de pousser.</li>
+<li><strong>Une branche par sujet</strong>, jamais de travail direct sur <code>main</code> quand on est plusieurs.</li>
+<li><strong>Des commits petits et fréquents</strong> : les conflits sont plus faciles à résoudre.</li>
+<li><strong>Se répartir les fichiers</strong> quand c'est possible : deux personnes sur le même fichier au même moment, c'est un conflit garanti.</li>
+<li><strong>Communiquer</strong> : « je touche à <code>nettoyage.py</code> cet après-midi » évite bien des dégâts.</li>
+<li><strong>Ne pas pousser de secrets</strong>, même sur un dépôt privé.</li>
+<li><strong>Relire avant de fusionner</strong> : une PR, même rapide, vaut mieux qu'une surprise.</li>
+</ol>
+<h3 id="84-fork-et-upstream">8.4 Fork et upstream</h3>
+<p>Le <strong>fork</strong> sert quand vous n'avez <strong>pas</strong> le droit d'écrire sur un dépôt (projet open source, dépôt d'un formateur).</p>
+<pre><code class="language-bash"># 1. Sur GitHub, bouton « Fork » en haut à droite du dépôt original.
+#    Vous obtenez : https://github.com/VOTRE_COMPTE/depot.git
+
+# 2. Cloner VOTRE fork
+git clone https://github.com/VOTRE_COMPTE/depot.git
+cd depot
+
+# 3. Ajouter le dépôt original comme second remote, nommé « upstream »
+git remote add upstream https://github.com/ORIGINAL/depot.git
+
+# 4. Vérifier les deux remotes
+git remote -v
+# origin    .../VOTRE_COMPTE/depot.git
+# upstream  .../ORIGINAL/depot.git
+
+# 5. Se tenir à jour : récupérer upstream et mettre à jour votre main
+git fetch upstream
+git switch main
+git merge --ff-only upstream/main
+git push origin main
+
+# 6. Travailler sur une branche
+git switch -c fix/typo-readme
+
+# 7. Pousser vers VOTRE fork
+git push -u origin fix/typo-readme
+
+# 8. Ouvrir la PR depuis GitHub : base = dépôt original, compare = votre fork
+</code></pre>
+<p>💡 Sur GitHub, le bouton <strong>Sync fork</strong> met votre fork à jour en un clic, sans ligne de commande.</p>
+<h3 id="85-résoudre-un-conflit-pas-à-pas">8.5 Résoudre un conflit, pas à pas</h3>
+<p>Un conflit survient quand <strong>deux personnes modifient les mêmes lignes</strong> du même fichier, ou quand une branche supprime un fichier que l'autre modifie. Git ne peut pas choisir à votre place : il vous montre les deux versions.</p>
+<p><strong>Étape 1 — Constater</strong></p>
+<pre class="keep"><code class="language-bash">git status
+# Les fichiers en conflit apparaissent sous « Unmerged paths »
+</code></pre>
+<p><strong>Étape 2 — Ouvrir le fichier</strong></p>
+<p>Git insère des marqueurs :</p>
+<pre class="keep"><code class="language-python">def calculer_total(prix, quantite):
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+    # Votre version (la branche courante)
+    return prix * quantite
+=======
+    # La version entrante (la branche fusionnée)
+    return prix * quantite * (1 - remise)
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feat/remise
+</code></pre>
+<ul>
+<li>Entre <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> et <code>=======</code> : <strong>votre</strong> version.</li>
+<li>Entre <code>=======</code> et <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> : la <strong>version entrante</strong>.</li>
+<li>Les marqueurs eux-mêmes <strong>doivent disparaître</strong>.</li>
+</ul>
+<p><strong>Étape 3 — Choisir le résultat</strong></p>
+<p>Vous éditez le fichier pour produire la version correcte, par exemple :</p>
+<pre class="keep"><code class="language-python">def calculer_total(prix, quantite, remise=0):
+    return prix * quantite * (1 - remise)
+</code></pre>
+<p>Il n'est pas obligatoire de garder l'une des deux versions : le bon résultat est parfois un mélange des deux, ou une troisième solution.</p>
+<p><strong>Étape 4 — Valider</strong></p>
+<pre class="keep"><code class="language-bash">git status                  # vérifier qu'il ne reste aucun fichier en conflit
+git diff                    # relire
+git add src/calculs.py      # marquer comme résolu
+git commit                  # terminer la fusion (message pré-rempli)
+# OU, si vous étiez en rebase :
+git rebase --continue
+</code></pre>
+<p><strong>Étape 5 — Vérifier</strong></p>
+<p>Lancez vos tests, ouvrez l'application, relisez le fichier. Un conflit mal résolu peut compiler tout en étant faux.</p>
+<p><strong>Si vous paniquez :</strong></p>
+<pre class="keep"><code class="language-bash"># Annuler la fusion en cours et revenir à l'état d'avant
+git merge --abort
+
+# Annuler un rebase en cours
+git rebase --abort
+
+# Voir où on en est
+git status
+</code></pre>
+<p>⚠️ <strong>Ne supprimez jamais les marqueurs au hasard</strong> en espérant que ça passe. Prenez le temps de comprendre les deux versions.</p>
+<h3 id="86-bonnes-pratiques-de-collaboration">8.6 Bonnes pratiques de collaboration</h3>
+<ul>
+<li><strong>Petites PR</strong> : une PR de 50 lignes est relue ; une PR de 2 000 lignes est acceptée les yeux fermés, donc mal relue.</li>
+<li><strong>Titres explicites</strong> : « fix: corrige le fuseau horaire des exports » plutôt que « fix ».</li>
+<li><strong>Captures d'écran</strong> pour tout changement visuel.</li>
+<li><strong>Lien vers l'issue</strong> : <code>Closes #12</code> ferme automatiquement l'issue à la fusion.</li>
+<li><strong>Ne pas mélanger</strong> refonte de style et changement de comportement dans la même PR.</li>
+<li><strong>Répondre aux commentaires</strong>, même par « corrigé » : cela montre que la revue a été lue.</li>
+</ul>
+<h2 id="9-les-bonnes-pratiques-git">9. Les bonnes pratiques Git</h2>
+<p>C'est le chapitre à relire régulièrement. Une bonne pratique n'est pas une règle pour faire joli : elle évite des erreurs coûteuses et rend le travail des autres (et le vôtre, dans six mois) plus simple.</p>
+<h3 id="91-un-commit--une-idée">9.1 Un commit = une idée</h3>
+<p>Un commit doit pouvoir être <strong>compris</strong>, <strong>relu</strong> et <strong>annulé</strong> seul. Si votre message a besoin de « et », c'est peut-être deux commits.</p>
+<pre class="keep"><code class="language-text">✅ feat: ajoute le filtre par région
+✅ fix: corrige le total quand le panier est vide
+✅ docs: explique l'installation sous Windows
+
+❌ feat: filtre par région + correction du total + mise à jour du README
+</code></pre>
+<p><strong>Pourquoi ?</strong></p>
+<ul>
+<li>On peut annuler une correction sans annuler la fonctionnalité.</li>
+<li>La revue de code est plus rapide.</li>
+<li>L'historique raconte une histoire compréhensible.</li>
+</ul>
+<p>💡 Si vous avez déjà tout mélangé, <code>git add -p</code> permet de sélectionner des morceaux de fichiers et de faire plusieurs commits propres.</p>
+<h3 id="92-écrire-un-bon-message-de-commit">9.2 Écrire un bon message de commit</h3>
+<p><strong>Les sept règles</strong></p>
+<ol>
+<li>Un sujet court (50 caractères environ), à l'impératif ou au présent.</li>
+<li>Une ligne vide entre le sujet et le corps.</li>
+<li>Le corps explique <strong>pourquoi</strong>, pas seulement <strong>quoi</strong> (72 caractères par ligne).</li>
+<li>Pas de point final ; une majuscule au début seulement si le projet n'utilise pas de préfixe.</li>
+<li>Un préfixe de type (<code>feat</code>, <code>fix</code>, <code>docs</code>…) si le projet suit la convention.</li>
+<li>Pas de message vide, pas de « update », pas de « wip ».</li>
+<li>Référencer l'issue si elle existe : <code>Closes #42</code>.</li>
+</ol>
+<p><strong>La convention Conventional Commits</strong></p>
+<table>
+<thead>
+<tr>
+<th>Préfixe</th>
+<th>Signification</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feat</code></td>
+<td>Nouvelle fonctionnalité</td>
+<td><code>feat: ajoute l'export Excel</code></td>
+</tr>
+<tr>
+<td><code>fix</code></td>
+<td>Correction de bug</td>
+<td><code>fix: évite le doublon à la reprise</code></td>
+</tr>
+<tr>
+<td><code>docs</code></td>
+<td>Documentation</td>
+<td><code>docs: précise la configuration locale</code></td>
+</tr>
+<tr>
+<td><code>style</code></td>
+<td>Formatage, sans changement de logique</td>
+<td><code>style: applique ruff format</code></td>
+</tr>
+<tr>
+<td><code>refactor</code></td>
+<td>Réorganisation du code</td>
+<td><code>refactor: extrait la validation</code></td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>Tests</td>
+<td><code>test: couvre le fichier vide</code></td>
+</tr>
+<tr>
+<td><code>chore</code></td>
+<td>Maintenance, dépendances</td>
+<td><code>chore: met à jour pandas</code></td>
+</tr>
+<tr>
+<td><code>perf</code></td>
+<td>Performance</td>
+<td><code>perf: indexe la colonne date</code></td>
+</tr>
+<tr>
+<td><code>ci</code></td>
+<td>Intégration continue</td>
+<td><code>ci: ajoute Python 3.13</code></td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td>Système de build, dépendances</td>
+<td><code>build: passe à uv</code></td>
+</tr>
+</tbody>
+</table>
+<p>✅ <strong>La convention n'est utile que si l'équipe l'a adoptée.</strong> Vérifiez <code>CONTRIBUTING.md</code>. Sinon, un message clair sans préfixe vaut mieux qu'un préfixe inventé.</p>
+<p><strong>Exemple avec corps de message</strong></p>
+<pre class="keep"><code class="language-bash">git commit -m &quot;fix: corrige le calcul de la TVA&quot; -m &quot;Le taux était appliqué deux fois aux lignes négatives, ce qui produisait des totaux faux sur les avoirs.
+
+Ajout d'un test de non-régression sur trois cas limites.
+Closes #128.&quot;
+</code></pre>
+<h3 id="93-les-dix-règles-dor">9.3 Les dix règles d'or</h3>
+<ol>
+<li><strong>Committez souvent, poussez régulièrement.</strong> Un commit n'a de valeur que s'il existe.</li>
+<li><strong>Ne versionnez jamais un secret</strong> (mot de passe, clé API, jeton, <code>.env</code>).</li>
+<li><strong>Relisez <code>git diff --cached</code> avant chaque commit.</strong></li>
+<li><strong>Un commit = un changement cohérent.</strong></li>
+<li><strong>Toujours <code>git pull</code> avant de commencer</strong> et avant de pousser.</li>
+<li><strong>Une branche par sujet</strong>, avec un nom explicite.</li>
+<li><strong>Ne forcez jamais un push sur une branche partagée.</strong></li>
+<li><strong>Écrivez des messages pour les humains</strong>, pas pour la machine.</li>
+<li><strong>Ajoutez un <code>.gitignore</code> dès le premier commit.</strong></li>
+<li><strong>Quand un doute existe, sauvegardez avant d'exécuter une commande destructive.</strong></li>
+</ol>
+<h3 id="94-ce-quil-ne-faut-jamais-versionner">9.4 Ce qu'il ne faut jamais versionner</h3>
+<table>
+<thead>
+<tr>
+<th>À ne pas versionner</th>
+<th>Pourquoi</th>
+<th>À la place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.env</code>, clés, jetons</td>
+<td>Fuite de sécurité immédiate</td>
+<td><code>.env.example</code> + gestionnaire de secrets</td>
+</tr>
+<tr>
+<td>Mots de passe, certificats privés</td>
+<td>Idem</td>
+<td>Coffre-fort / variables d'environnement</td>
+</tr>
+<tr>
+<td><code>.venv/</code>, <code>node_modules/</code></td>
+<td>Volumineux, reproductible</td>
+<td><code>requirements.txt</code>, <code>package.json</code></td>
+</tr>
+<tr>
+<td><code>__pycache__/</code>, <code>*.pyc</code></td>
+<td>Généré automatiquement</td>
+<td><code>.gitignore</code></td>
+</tr>
+<tr>
+<td>Données brutes volumineuses</td>
+<td>Dépôt lent, quota GitHub</td>
+<td>Stockage externe, échantillon anonymisé</td>
+</tr>
+<tr>
+<td>Données personnelles (RGPD)</td>
+<td>Illégal sans base légale</td>
+<td>Anonymisation, stockage sécurisé</td>
+</tr>
+<tr>
+<td>Fichiers de build (<code>dist/</code>, <code>build/</code>)</td>
+<td>Régénérables</td>
+<td>Publier une release si besoin</td>
+</tr>
+<tr>
+<td><code>.DS_Store</code>, <code>Thumbs.db</code></td>
+<td>Spécifiques à l'OS</td>
+<td><code>.gitignore</code></td>
+</tr>
+<tr>
+<td>Fichiers d'IDE personnels</td>
+<td>Propres à chacun</td>
+<td><code>.gitignore</code> (sauf config partagée)</td>
+</tr>
+<tr>
+<td>Sorties de notebooks</td>
+<td>Volumineuses, illisibles en diff</td>
+<td>Nettoyer avant commit (voir 11.2)</td>
+</tr>
+<tr>
+<td>Gros binaires (vidéos, PDF lourds)</td>
+<td>Git n'est pas fait pour ça</td>
+<td>Git LFS ou stockage dédié</td>
+</tr>
+</tbody>
+</table>
+<h3 id="95-à-quelle-fréquence-committer-et-pousser">9.5 À quelle fréquence committer et pousser</h3>
+<p><strong>Committer</strong> : dès qu'un changement forme un ensemble cohérent. Pas besoin d'attendre la fin de la journée, ni que tout fonctionne parfaitement — mais évitez de committer du code cassé sur <code>main</code>.</p>
+<p><strong>Pousser</strong> : au moins une fois par jour travaillé, et <strong>avant de quitter votre poste</strong>. Un commit uniquement local n'est pas sauvegardé ailleurs : un disque qui tombe, et tout disparaît.</p>
+<p>✅ <strong>La règle simple</strong> : si vous seriez embêté de perdre ce que vous venez de faire, committez. Si vous seriez embêté de perdre votre ordinateur, poussez.</p>
+<h3 id="96-bien-utiliser-gitignore">9.6 Bien utiliser <code>.gitignore</code></h3>
+<p><code>.gitignore</code> liste les fichiers que Git doit <strong>ignorer</strong>. Il se place à la racine du dépôt et <strong>se versionne</strong>.</p>
+<pre><code class="language-text"># --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Secrets et configuration locale ---
+.env
+.env.*
+!.env.example
+
+# --- Données et sorties ---
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+outputs/
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- Systèmes et éditeurs ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Build ---
+build/
+dist/
+*.egg-info/
+</code></pre>
+<p><strong>Règles à connaître</strong></p>
+<ul>
+<li>Un motif sans slash s'applique à tous les niveaux : <code>*.log</code> ignore tous les <code>.log</code>.</li>
+<li>Un slash final cible un dossier : <code>build/</code>.</li>
+<li>Le point d'exclamation annule une règle : <code>!.env.example</code> réintègre ce fichier.</li>
+<li><strong>Une règle ajoutée après coup ne retire pas du suivi un fichier déjà commité.</strong> Il faut faire <code>git rm --cached fichier</code> (voir 10.3).</li>
+<li>Pour les préférences purement personnelles, utilisez <code>.git/info/exclude</code> ou un fichier global : <code>git config --global core.excludesfile ~/.gitignore_global</code>.</li>
+</ul>
+<p>⚠️ <strong>Ne copiez pas un <code>.gitignore</code> trouvé sur Internet sans le lire</strong> : il pourrait masquer un fichier nécessaire au projet.</p>
+<p>Pour diagnostiquer :</p>
+<pre class="keep"><code class="language-bash"># Pourquoi ce fichier est-il ignoré ?
+git check-ignore -v chemin/du/fichier
+
+# Lister les fichiers ignorés
+git status --ignored
+</code></pre>
+<h3 id="97-protéger-ses-secrets">9.7 Protéger ses secrets</h3>
+<p><strong>La règle absolue</strong> : un secret ne doit <strong>jamais</strong> entrer dans l'historique Git. Un dépôt privé n'est pas un coffre-fort, et supprimer un secret dans un commit ultérieur ne le retire <strong>ni de l'historique, ni des clones, ni des caches</strong>.</p>
+<p><strong>Le bon réflexe : le fichier <code>.env.example</code></strong></p>
+<pre class="keep"><code class="language-text"># .env.example — versionné, avec des valeurs FICTIVES
+API_BASE_URL=https://api.example.test
+API_TOKEN=remplacez-moi
+DATABASE_URL=postgresql://user:password@localhost:5432/mabase
+LOG_LEVEL=INFO
+</code></pre>
+<p>Le vrai <code>.env</code> reste local et ignoré. Chaque nouveau contributeur copie le modèle :</p>
+<pre class="keep"><code class="language-bash">cp .env.example .env
+# puis renseigne ses propres valeurs, jamais versionnées
+</code></pre>
+<p><strong>Si un secret a fuité</strong> (même une minute, même sur un dépôt privé) :</p>
+<ol>
+<li><strong>Révoquez-le immédiatement</strong> dans le service concerné (GitHub, AWS, Stripe…).</li>
+<li><strong>Générez-en un nouveau</strong> et mettez-le à jour dans votre gestionnaire de secrets.</li>
+<li><strong>Vérifiez les journaux</strong> d'utilisation pour détecter un usage frauduleux.</li>
+<li><strong>Retirez-le du code</strong> et ajoutez le fichier au <code>.gitignore</code>.</li>
+<li><strong>Nettoyez l'historique</strong> si nécessaire (<code>git filter-repo</code>, BFG Repo-Cleaner), en coordination avec l'équipe : cela réécrit des commits et casse les clones existants.</li>
+<li><strong>Prévenez</strong> le responsable sécurité ou le mainteneur du dépôt.</li>
+</ol>
+<p>✅ Activez <strong>GitHub Secret Scanning</strong> et la <strong>push protection</strong> dans les paramètres du dépôt ou de l'organisation : GitHub bloque alors les pushes contenant un secret reconnu.</p>
+<h3 id="98-un-readme-qui-donne-envie">9.8 Un README qui donne envie</h3>
+<p>Le README est la <strong>page d'accueil</strong> du dépôt. C'est la première chose que voit un recruteur, un collègue ou votre futur vous.</p>
+<p><strong>Structure recommandée</strong></p>
+<pre><code class="language-markdown"># Nom du projet
+
+Une phrase qui explique ce que fait le projet, pour qui, et pourquoi.
+
+![Capture ou badge](lien)
+
+## Aperçu
+Ce que l'on voit / ce que ça produit.
+
+## Fonctionnalités
+- ...
+- ...
+
+## Prérequis
+Python 3.12, pandas, ...
+
+## Installation
+```bash
+git clone ...
+cd ...
+python -m venv .venv
+pip install -r requirements.txt
+```
+
+## Utilisation
+```bash
+python src/main.py
+```
+
+## Structure du projet
+```text
+...
+```
+
+## Tests
+```bash
+pytest -q
+```
+
+## Contribution
+Voir CONTRIBUTING.md.
+
+## Licence
+MIT — voir LICENSE.
+</code></pre>
+<p>✅ <strong>Pour un portfolio</strong> : ajoutez une capture d'écran ou un GIF, un lien vers la démo, et une phrase sur ce que <strong>vous</strong> avez appris ou réalisé. Un README soigné vaut souvent plus que le code lui-même aux yeux d'un recruteur.</p>
+<h3 id="99-structurer-son-dépôt">9.9 Structurer son dépôt</h3>
+<pre class="keep"><code class="language-text">mon-projet/
+├── README.md               # présentation, installation, usage
+├── LICENSE                 # conditions de réutilisation
+├── .gitignore              # fichiers exclus
+├── .gitattributes          # fins de ligne, binaires
+├── CONTRIBUTING.md         # comment contribuer
+├── requirements.txt        # dépendances Python
+├── src/                    # code source
+│   └── mon_projet/
+├── tests/                  # tests automatisés
+├── docs/                   # documentation
+├── scripts/                # scripts utilitaires
+├── data/                   # données (souvent ignorées)
+└── .github/
+    ├── workflows/          # GitHub Actions
+    └── pull_request_template.md
+</code></pre>
+<p><strong>Principes</strong></p>
+<ul>
+<li>Ce qui est <strong>nécessaire pour installer et lancer</strong> le projet est à la racine.</li>
+<li>Le <strong>code</strong> dans <code>src/</code>, les <strong>tests</strong> dans <code>tests/</code>, la <strong>documentation</strong> dans <code>docs/</code>.</li>
+<li>Les <strong>données</strong> et <strong>sorties</strong> ne sont pas versionnées par défaut.</li>
+<li>Pas de fichiers personnels, de brouillons ou d'archives à la racine.</li>
+</ul>
+<h2 id="10-les-fichiers-indispensables-dun-dépôt">10. Les fichiers indispensables d'un dépôt</h2>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Rôle</th>
+<th>Obligatoire ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>Présentation, installation, utilisation</td>
+<td>✅ Oui, toujours</td>
+</tr>
+<tr>
+<td><code>.gitignore</code></td>
+<td>Exclure les fichiers indésirables</td>
+<td>✅ Oui, dès le début</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>Conditions de réutilisation</td>
+<td>✅ Recommandé pour un dépôt public</td>
+</tr>
+<tr>
+<td><code>.gitattributes</code></td>
+<td>Fins de ligne, fichiers binaires, règles de fusion</td>
+<td>Recommandé en équipe</td>
+</tr>
+<tr>
+<td><code>CONTRIBUTING.md</code></td>
+<td>Comment proposer une contribution</td>
+<td>Recommandé dès qu'il y a des contributeurs</td>
+</tr>
+<tr>
+<td><code>CODE_OF_CONDUCT.md</code></td>
+<td>Règles de comportement</td>
+<td>Recommandé pour un projet ouvert</td>
+</tr>
+<tr>
+<td><code>SECURITY.md</code></td>
+<td>Comment signaler une vulnérabilité</td>
+<td>Recommandé pour un projet public</td>
+</tr>
+<tr>
+<td><code>.editorconfig</code></td>
+<td>Réglages d'édition cohérents</td>
+<td>Optionnel</td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md</code></td>
+<td>Historique des versions</td>
+<td>Optionnel</td>
+</tr>
+<tr>
+<td><code>.env.example</code></td>
+<td>Modèle de configuration locale</td>
+<td>Recommandé si le projet a des secrets</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code> / <code>pyproject.toml</code></td>
+<td>Dépendances</td>
+<td>✅ Oui en Python</td>
+</tr>
+</tbody>
+</table>
+<p>💡 GitHub propose ces fichiers automatiquement à la création d'un dépôt : cochez « Add a README », « Add .gitignore », « Choose a license ». Vous pouvez aussi les ajouter plus tard via <strong>Add file → Create new file</strong>.</p>
+<h2 id="11-organiser-un-projet-de-data-analyst-sur-github">11. Organiser un projet de data analyst sur GitHub</h2>
+<p>Cette section adapte les bonnes pratiques au métier de data analyst : notebooks, jeux de données, scripts de nettoyage, rapports.</p>
+<h3 id="111-une-arborescence-type">11.1 Une arborescence type</h3>
+<pre class="keep"><code class="language-text">analyse-ventes/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── data/
+│   ├── README.md           # décrit les sources, la fraîcheur, la sensibilité
+│   ├── raw/                # données brutes — souvent ignorées
+│   │   └── .gitkeep        # garde le dossier dans Git même s'il est vide
+│   └── processed/          # données transformées — ignorées
+├── notebooks/
+│   ├── 01_exploration.ipynb
+│   └── 02_analyse.ipynb
+├── src/
+│   ├── __init__.py
+│   ├── nettoyage.py
+│   └── indicateurs.py
+├── reports/
+│   └── figures/
+├── tests/
+│   └── test_nettoyage.py
+└── scripts/
+    └── run_pipeline.py
+</code></pre>
+<p><strong>Pourquoi séparer <code>notebooks/</code> et <code>src/</code> ?</strong> Un notebook est excellent pour explorer, mais difficile à tester et à relire. Le code réutilisable (nettoyage, calculs) va dans <code>src/</code> ; le notebook l'importe. C'est plus propre et plus professionnel.</p>
+<h3 id="112-gérer-les-notebooks-jupyter">11.2 Gérer les notebooks Jupyter</h3>
+<p>Les notebooks posent deux problèmes : les <strong>sorties</strong> (images, tableaux) gonflent le fichier, et le format JSON produit des diffs illisibles.</p>
+<p><strong>Bonnes pratiques</strong></p>
+<ol>
+<li><strong>Nettoyer les sorties avant de committer.</strong> Dans Jupyter : <em>Cell → All Output → Clear</em>. Ou automatiquement avec <code>nbstripout</code> :</li>
+</ol>
+<pre class="keep"><code class="language-bash"># Installer une fois
+pip install nbstripout
+
+# Activer le filtre dans le dépôt : les sorties sont retirées à chaque commit
+nbstripout --install
+</code></pre>
+<ol start="2">
+<li>
+<p><strong>Exécuter les cellules dans l'ordre</strong> avant de publier : un notebook dont les cellules ont été lancées en désordre donne des résultats irreproductibles.</p>
+</li>
+<li>
+<p><strong>Versionner les données d'exemple</strong> si elles sont petites et anonymisées, jamais les données réelles volumineuses.</p>
+</li>
+<li>
+<p><strong>Documenter</strong> l'objectif de chaque notebook en première cellule Markdown.</p>
+</li>
+<li>
+<p><strong>Éviter les chemins absolus</strong> (<code>C:\Users\...</code>) : utilisez des chemins relatifs au projet.</p>
+</li>
+</ol>
+<h3 id="113-gérer-les-données">11.3 Gérer les données</h3>
+<table>
+<thead>
+<tr>
+<th>Type de données</th>
+<th>Dans Git ?</th>
+<th>Où ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Petit échantillon anonymisé (&lt; 1 Mo)</td>
+<td>Oui, éventuellement</td>
+<td><code>data/sample/</code></td>
+</tr>
+<tr>
+<td>Données brutes complètes</td>
+<td>Non</td>
+<td>Stockage interne, S3, drive d'équipe</td>
+</tr>
+<tr>
+<td>Données personnelles</td>
+<td><strong>Jamais</strong></td>
+<td>Stockage conforme RGPD, accès restreint</td>
+</tr>
+<tr>
+<td>Résultats intermédiaires</td>
+<td>Non</td>
+<td><code>data/processed/</code>, ignoré</td>
+</tr>
+<tr>
+<td>Figures et rapports finaux</td>
+<td>Oui, si légers</td>
+<td><code>reports/</code></td>
+</tr>
+</tbody>
+</table>
+<p>✅ <strong>Documentez toujours la provenance</strong> dans <code>data/README.md</code> : source, date d'extraction, période couverte, transformations, niveau de sensibilité.</p>
+<p>💡 Pour de gros fichiers malgré tout nécessaires, utilisez <strong>Git LFS</strong> (<code>git lfs track "*.csv"</code>), ou un outil comme <strong>DVC</strong>. Mais demandez-vous d'abord si le fichier doit vraiment être dans Git.</p>
+<h3 id="114-dépendances-et-environnement-python">11.4 Dépendances et environnement Python</h3>
+<pre class="keep"><code class="language-bash"># 1. Créer un environnement virtuel isolé (une fois par projet)
+python -m venv .venv
+
+# 2. L'activer
+# Windows PowerShell :
+.venv\Scripts\Activate.ps1
+# macOS / Linux :
+source .venv/bin/activate
+
+# 3. Mettre pip à jour
+python -m pip install --upgrade pip
+
+# 4. Installer les dépendances déclarées
+pip install -r requirements.txt
+</code></pre>
+<p>Exemple de <code>requirements.txt</code> :</p>
+<pre class="keep"><code class="language-text">pandas&gt;=2.2,&lt;3
+numpy&gt;=1.26,&lt;3
+matplotlib&gt;=3.8,&lt;4
+jupyterlab&gt;=4.0,&lt;5
+python-dotenv&gt;=1.0,&lt;2
+pytest&gt;=8.0,&lt;9
+</code></pre>
+<p>⚠️ <strong><code>pip freeze &gt; requirements.txt</code> n'est pas une bonne pratique par défaut</strong> : cela enregistre <strong>tout</strong> l'environnement, y compris les dépendances transitives et vos outils personnels. Déclarez les dépendances directes, avec des versions bornées.</p>
+<p>✅ Le dossier <code>.venv/</code> doit être dans le <code>.gitignore</code>. Un environnement virtuel n'est jamais versionné : il se recrée avec <code>requirements.txt</code>.</p>
+<h3 id="115-exemple-de-readme-pour-un-projet-data">11.5 Exemple de README pour un projet data</h3>
+<pre><code class="language-markdown"># Analyse des ventes 2024
+
+Analyse exploratoire des ventes d'une chaîne de magasins, avec nettoyage
+des données, indicateurs mensuels et visualisations.
+
+## Aperçu
+![Graphique des ventes mensuelles](reports/figures/ventes_mensuelles.png)
+
+## Questions traitées
+- Quels mois concentrent les pics de ventes ?
+- Quelles régions progressent le plus ?
+- Quels produits tirent la marge vers le bas ?
+
+## Données
+Données fictives générées pour la démonstration (voir `data/README.md`).
+Aucune donnée personnelle ou réelle n'est incluse.
+
+## Installation
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows : .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+## Utilisation
+```bash
+jupyter lab notebooks/01_exploration.ipynb
+python scripts/run_pipeline.py
+```
+
+## Résultats
+- Les ventes culminent en décembre (+32 % vs moyenne annuelle).
+- La région Sud progresse de 18 % sur l'année.
+
+## Compétences mobilisées
+Python, pandas, matplotlib, nettoyage de données, visualisation, Git.
+</code></pre>
+<h2 id="12-automatiser-avec-github-actions">12. Automatiser avec GitHub Actions</h2>
+<h3 id="121-à-quoi-ça-sert">12.1 À quoi ça sert</h3>
+<p><strong>GitHub Actions</strong> exécute des tâches automatiquement sur les serveurs de GitHub : lancer les tests à chaque push, vérifier le formatage, construire la documentation, publier un site. C'est ce qu'on appelle l'<strong>intégration continue</strong> (CI).</p>
+<p>Pour un débutant, un seul workflow suffit souvent : <strong>vérifier que le code fonctionne</strong> à chaque Pull Request.</p>
+<h3 id="122-un-premier-workflow">12.2 Un premier workflow</h3>
+<p>Créez le fichier <code>.github/workflows/verifications.yml</code> :</p>
+<pre><code class="language-yaml"># Nom affiché dans l'onglet Actions
+name: Vérifications Python
+
+# Déclencheurs : à chaque Pull Request et à chaque push sur main
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Permissions minimales : lecture seule du dépôt
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # Machine fournie par GitHub (Ubuntu, gratuit pour les dépôts publics)
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Récupérer le code du dépôt
+      - uses: actions/checkout@v4
+
+      # 2. Installer Python
+      - uses: actions/setup-python@v5
+        with:
+          python-version: &quot;3.12&quot;
+
+      # 3. Installer les dépendances
+      - name: Installer les dépendances
+        run: python -m pip install -r requirements.txt
+
+      # 4. Vérifier que le code se compile
+      - name: Compiler le code
+        run: python -m compileall -q src
+
+      # 5. Lancer les tests
+      - name: Lancer les tests
+        run: python -m pytest -q
+</code></pre>
+<p><strong>Ce qui se passe</strong> : à chaque push ou PR, GitHub lance une machine, installe Python, installe les dépendances, exécute les vérifications. Un ✅ vert s'affiche dans la PR ; un ❌ rouge indique un échec, et le bouton <strong>Details</strong> montre les logs.</p>
+<h3 id="123-bonnes-pratiques-ci">12.3 Bonnes pratiques CI</h3>
+<ul>
+<li><strong>Commencer petit</strong> : un seul job qui installe et teste. On ajoute ensuite le lint, la couverture, etc.</li>
+<li><strong>Épingler les versions des actions</strong> (<code>@v4</code>, <code>@v5</code>) et vérifier leur mise à jour.</li>
+<li><strong>Permissions minimales</strong> : <code>contents: read</code> suffit pour tester.</li>
+<li><strong>Ne jamais journaliser un secret</strong> ; utiliser les <strong>Secrets</strong> GitHub (<code>${{ secrets.NOM }}</code>) pour les valeurs sensibles.</li>
+<li><strong>Les PR venant de forks</strong> ont des restrictions de sécurité : ne les contournez pas.</li>
+<li><strong>Un workflow doit échouer clairement</strong> : un test rouge doit être visible, pas noyé dans les logs.</li>
+</ul>
+<p>💡 Les hooks Git locaux (<code>.git/hooks/</code>) ne sont <strong>pas</strong> installés par un clone et ne remplacent pas la CI. Ils complètent, ils ne protègent pas.</p>
+<h2 id="13-sécurité">13. Sécurité</h2>
+<p><strong>Les réflexes de base</strong></p>
+<ul>
+<li>🔐 <strong>MFA</strong> (double authentification) activée sur GitHub, sans exception.</li>
+<li>🔑 <strong>SSH</strong> plutôt que mot de passe, clé privée protégée par une phrase secrète.</li>
+<li>🧱 <strong>Moindre privilège</strong> : les bons droits, aux bonnes personnes, pour la bonne durée.</li>
+<li>🕵️ <strong>Aucun secret</strong> dans le code, les issues, les commentaires, les logs ou les captures d'écran.</li>
+<li>🧹 <strong>Nettoyage régulier</strong> des accès : retirez les collaborateurs partis, révoquez les jetons inutilisés.</li>
+<li>🔎 <strong>Revue avant publication</strong> : avant de rendre un dépôt public, inspectez le code, l'historique, les issues, les licences et les données.</li>
+<li>📜 <strong>Licence explicite</strong> : sans licence, le code n'est pas réutilisable légalement, même s'il est public.</li>
+<li>🛡️ <strong>Protection de <code>main</code></strong> : PR obligatoire, contrôles automatiques, approbations, blocage des force-push.</li>
+</ul>
+<p>⚠️ <strong>Un dépôt privé ne rend pas un secret inoffensif.</strong> Les collaborateurs, les intégrations, les caches et les journaux peuvent le voir. Et passer un dépôt de privé à public expose <strong>tout l'historique</strong>.</p>
+<p>✅ <strong>Avant de publier un dépôt</strong> : cherchez les motifs sensibles (<code>password</code>, <code>token</code>, <code>secret</code>, <code>api_key</code>), vérifiez l'historique, supprimez les fichiers inutiles, ajoutez une licence et un README.</p>
+<h2 id="14-dépannage--les-erreurs-du-débutant">14. Dépannage — les erreurs du débutant</h2>
+<h3 id="141-tableau-de-diagnostic-rapide">14.1 Tableau de diagnostic rapide</h3>
+<table>
+<thead>
+<tr>
+<th>Message ou situation</th>
+<th>Cause probable</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>not a git repository</code></td>
+<td>Vous n'êtes pas dans un dépôt, ou pas au bon endroit</td>
+<td><code>cd</code> vers le bon dossier, ou <code>git init</code></td>
+</tr>
+<tr>
+<td><code>Please tell me who you are</code></td>
+<td>Identité Git non configurée</td>
+<td><code>git config --global user.name</code> et <code>user.email</code></td>
+</tr>
+<tr>
+<td><code>Permission denied (publickey)</code></td>
+<td>Clé SSH absente ou non ajoutée à GitHub</td>
+<td>Voir 2.6, tester <code>ssh -T git@github.com</code></td>
+</tr>
+<tr>
+<td><code>Authentication failed</code></td>
+<td>Mauvais mot de passe ou jeton expiré</td>
+<td>Utiliser un PAT ou Git Credential Manager</td>
+</tr>
+<tr>
+<td><code>failed to push some refs</code></td>
+<td>GitHub a des commits que vous n'avez pas</td>
+<td><code>git pull --ff-only</code>, résoudre, puis <code>git push</code></td>
+</tr>
+<tr>
+<td><code>non-fast-forward</code></td>
+<td>Historiques divergents</td>
+<td><code>git pull</code>, résoudre les conflits</td>
+</tr>
+<tr>
+<td><code>CONFLICT (content)</code></td>
+<td>Deux modifications sur les mêmes lignes</td>
+<td>Voir 8.5</td>
+</tr>
+<tr>
+<td><code>detached HEAD</code></td>
+<td>Vous êtes sur un commit, pas sur une branche</td>
+<td><code>git switch main</code> ou créer une branche</td>
+</tr>
+<tr>
+<td><code>Your local changes would be overwritten</code></td>
+<td>Modifications non enregistrées</td>
+<td>Committer ou <code>git stash</code> avant de changer de branche</td>
+</tr>
+<tr>
+<td><code>nothing to commit</code></td>
+<td>Rien dans la zone de préparation</td>
+<td><code>git add</code> d'abord</td>
+</tr>
+<tr>
+<td><code>fatal: remote origin already exists</code></td>
+<td><code>origin</code> déjà configuré</td>
+<td><code>git remote set-url origin &lt;URL&gt;</code></td>
+</tr>
+<tr>
+<td><code>filename too long</code> (Windows)</td>
+<td>Chemins trop longs</td>
+<td><code>git config --global core.longpaths true</code></td>
+</tr>
+<tr>
+<td>Fichier ignoré qui apparaît quand même</td>
+<td>Déjà suivi par Git</td>
+<td><code>git rm --cached fichier</code></td>
+</tr>
+<tr>
+<td>Toutes les lignes modifiées sans raison</td>
+<td>Fins de ligne</td>
+<td><code>.gitattributes</code> + <code>core.autocrlf</code></td>
+</tr>
+<tr>
+<td><code>error: insufficient permission</code></td>
+<td>Droits insuffisants sur le dépôt</td>
+<td>Demander le rôle <em>Write</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="142-les-cas-détaillés">14.2 Les cas détaillés</h3>
+<p><strong>« J'ai commité un fichier que je ne voulais pas »</strong></p>
+<pre class="keep"><code class="language-bash"># Le retirer du dernier commit mais le garder sur le disque
+git rm --cached fichier_indesirable
+git commit --amend --no-edit
+
+# Ajouter le motif au .gitignore pour éviter la récidive
+echo &quot;fichier_indesirable&quot; &gt;&gt; .gitignore
+git add .gitignore
+git commit -m &quot;chore: ignore un fichier local&quot;
+</code></pre>
+<p><strong>« J'ai commité un secret »</strong></p>
+<p>Ne vous contentez pas de le supprimer au commit suivant : <strong>révoquez-le d'abord</strong> (voir 9.7). Ensuite, si le commit n'est pas poussé, <code>git commit --amend</code> suffit. S'il est poussé, il faut réécrire l'historique (<code>git filter-repo</code>) et prévenir l'équipe.</p>
+<p><strong>« Je veux annuler mon dernier commit »</strong></p>
+<pre class="keep"><code class="language-bash"># Garder les modifications dans les fichiers, retirer le commit
+git reset --soft HEAD~1
+
+# Garder les modifications mais les sortir de l'index aussi
+git reset HEAD~1
+
+# Tout annuler, y compris les modifications (DANGEREUX)
+git reset --hard HEAD~1
+
+# Commit déjà poussé : créer un commit inverse, plus sûr
+git revert &lt;identifiant_du_commit&gt;
+</code></pre>
+<p>⚠️ <code>git reset --hard</code> <strong>détruit</strong> les modifications non enregistrées. Sauvegardez avant.</p>
+<p><strong>« J'ai perdu mon travail »</strong></p>
+<pre class="keep"><code class="language-bash"># La machine à remonter le temps de Git : tout ce que HEAD a connu
+git reflog
+
+# Retrouver un commit perdu et créer une branche dessus
+git switch -c recup-mon-travail &lt;identifiant_trouvé&gt;
+</code></pre>
+<p>Le reflog conserve les déplacements de HEAD pendant environ 90 jours. C'est souvent le sauveur.</p>
+<p><strong>« Je suis sur la mauvaise branche »</strong></p>
+<pre class="keep"><code class="language-bash"># Les modifications ne sont pas commitées : les emporter sur une nouvelle branche
+git switch -c la-bonne-branche
+
+# Elles sont commitées : déplacer le commit
+git switch la-bonne-branche
+git cherry-pick &lt;identifiant_du_commit&gt;
+git switch la-mauvaise-branche
+git reset --hard HEAD~1
+</code></pre>
+<p><strong>« Je dois changer de branche mais mon travail n'est pas fini »</strong></p>
+<pre class="keep"><code class="language-bash"># Mettre de côté les modifications (index et fichiers suivis)
+git stash push -m &quot;travail en cours sur le graphique&quot;
+
+# Voir la liste des remisages
+git stash list
+
+# Les réappliquer, puis les supprimer de la liste
+git stash pop
+
+# Ou les réappliquer en les gardant dans la liste
+git stash apply
+</code></pre>
+<p><strong>« HEAD détaché »</strong></p>
+<p>Vous avez fait <code>git checkout &lt;commit&gt;</code> ou <code>git checkout &lt;tag&gt;</code> : vous n'êtes plus sur une branche.</p>
+<pre class="keep"><code class="language-bash"># Revenir simplement sur main
+git switch main
+
+# Ou conserver le travail fait : créer une branche ici
+git switch -c sauvegarde-detached
+</code></pre>
+<p><strong>« Je veux supprimer une branche distante »</strong></p>
+<pre class="keep"><code class="language-bash">git push origin --delete nom-de-la-branche
+</code></pre>
+<h2 id="15-aide-mémoire-des-commandes">15. Aide-mémoire des commandes</h2>
+<h3 id="151-configuration">15.1 Configuration</h3>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vérifier la version</td>
+<td><code>git --version</code></td>
+</tr>
+<tr>
+<td>Configurer le nom</td>
+<td><code>git config --global user.name "Prénom Nom"</code></td>
+</tr>
+<tr>
+<td>Configurer l'e-mail</td>
+<td><code>git config --global user.email "mail@example.com"</code></td>
+</tr>
+<tr>
+<td>Branche par défaut</td>
+<td><code>git config --global init.defaultBranch main</code></td>
+</tr>
+<tr>
+<td>Voir la configuration</td>
+<td><code>git config --global --list</code></td>
+</tr>
+<tr>
+<td>Changer d'éditeur</td>
+<td><code>git config --global core.editor "code --wait"</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="152-cycle-quotidien">15.2 Cycle quotidien</h3>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>État du dépôt</td>
+<td><code>git status</code></td>
+</tr>
+<tr>
+<td>État compact</td>
+<td><code>git status --short</code></td>
+</tr>
+<tr>
+<td>Voir les modifications</td>
+<td><code>git diff</code></td>
+</tr>
+<tr>
+<td>Voir ce qui est préparé</td>
+<td><code>git diff --cached</code></td>
+</tr>
+<tr>
+<td>Préparer un fichier</td>
+<td><code>git add chemin/fichier</code></td>
+</tr>
+<tr>
+<td>Préparer des morceaux</td>
+<td><code>git add -p</code></td>
+</tr>
+<tr>
+<td>Enregistrer</td>
+<td><code>git commit -m "type: message"</code></td>
+</tr>
+<tr>
+<td>Publier</td>
+<td><code>git push</code></td>
+</tr>
+<tr>
+<td>Récupérer</td>
+<td><code>git pull --ff-only</code></td>
+</tr>
+<tr>
+<td>Récupérer sans intégrer</td>
+<td><code>git fetch origin</code></td>
+</tr>
+<tr>
+<td>Historique lisible</td>
+<td><code>git log --oneline --graph --decorate -20</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="153-branches-et-fusion">15.3 Branches et fusion</h3>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lister les branches</td>
+<td><code>git branch</code></td>
+</tr>
+<tr>
+<td>Créer et basculer</td>
+<td><code>git switch -c feat/nom</code></td>
+</tr>
+<tr>
+<td>Basculer</td>
+<td><code>git switch main</code></td>
+</tr>
+<tr>
+<td>Fusionner</td>
+<td><code>git merge feat/nom</code></td>
+</tr>
+<tr>
+<td>Supprimer une branche locale</td>
+<td><code>git branch -d feat/nom</code></td>
+</tr>
+<tr>
+<td>Supprimer une branche distante</td>
+<td><code>git push origin --delete feat/nom</code></td>
+</tr>
+<tr>
+<td>Nettoyer les références</td>
+<td><code>git fetch --prune</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="154-remotes">15.4 Remotes</h3>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lister les remotes</td>
+<td><code>git remote -v</code></td>
+</tr>
+<tr>
+<td>Ajouter un remote</td>
+<td><code>git remote add origin &lt;URL&gt;</code></td>
+</tr>
+<tr>
+<td>Changer l'URL</td>
+<td><code>git remote set-url origin &lt;URL&gt;</code></td>
+</tr>
+<tr>
+<td>Supprimer un remote</td>
+<td><code>git remote remove nom</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="155-annuler-réparer">15.5 Annuler, réparer</h3>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Désindexer un fichier</td>
+<td><code>git restore --staged fichier</code></td>
+</tr>
+<tr>
+<td>Abandonner des modifications</td>
+<td><code>git restore fichier</code></td>
+</tr>
+<tr>
+<td>Corriger le dernier commit</td>
+<td><code>git commit --amend</code></td>
+</tr>
+<tr>
+<td>Annuler un commit public</td>
+<td><code>git revert &lt;id&gt;</code></td>
+</tr>
+<tr>
+<td>Annuler un commit local</td>
+<td><code>git reset --soft HEAD~1</code></td>
+</tr>
+<tr>
+<td>Mettre de côté</td>
+<td><code>git stash push -m "message"</code></td>
+</tr>
+<tr>
+<td>Récupérer la mise de côté</td>
+<td><code>git stash pop</code></td>
+</tr>
+<tr>
+<td>Historique de HEAD</td>
+<td><code>git reflog</code></td>
+</tr>
+<tr>
+<td>Retirer un fichier du suivi</td>
+<td><code>git rm --cached fichier</code></td>
+</tr>
+<tr>
+<td>Abandonner un merge</td>
+<td><code>git merge --abort</code></td>
+</tr>
+<tr>
+<td>Abandonner un rebase</td>
+<td><code>git rebase --abort</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="16-checklist-du-débutant">16. Checklist du débutant</h2>
+<h3 id="avant-le-premier-commit">Avant le premier commit</h3>
+<ul>
+<li>[ ] Git installé et <code>git --version</code> fonctionne.</li>
+<li>[ ] <code>user.name</code> et <code>user.email</code> configurés.</li>
+<li>[ ] Dépôt initialisé ou cloné, branche <code>main</code> identifiée.</li>
+<li>[ ] <code>README.md</code> présent et compréhensible.</li>
+<li>[ ] <code>.gitignore</code> adapté au langage et à l'OS.</li>
+<li>[ ] Aucun secret, aucune donnée sensible dans le dossier.</li>
+<li>[ ] Dépendances déclarées (<code>requirements.txt</code>).</li>
+<li>[ ] Licence et visibilité choisies volontairement.</li>
+</ul>
+<h3 id="avant-chaque-commit">Avant chaque commit</h3>
+<ul>
+<li>[ ] <code>git status</code> vérifié.</li>
+<li>[ ] <code>git diff</code> relu.</li>
+<li>[ ] <code>git diff --cached</code> relu.</li>
+<li>[ ] Le commit ne contient qu'une seule intention.</li>
+<li>[ ] Aucun fichier temporaire, build ou secret.</li>
+<li>[ ] Message clair, avec un préfixe si la convention le prévoit.</li>
+<li>[ ] Les tests ou vérifications pertinentes passent.</li>
+</ul>
+<h3 id="avant-chaque-push">Avant chaque push</h3>
+<ul>
+<li>[ ] <code>git pull --ff-only</code> effectué.</li>
+<li>[ ] La branche est la bonne (<code>git branch --show-current</code>).</li>
+<li>[ ] Le commit est bien celui que je veux publier (<code>git log -1</code>).</li>
+<li>[ ] Aucun <code>--force</code> en vue.</li>
+</ul>
+<h3 id="avant-chaque-pull-request">Avant chaque Pull Request</h3>
+<ul>
+<li>[ ] Branche courte, à jour, limitée au sujet.</li>
+<li>[ ] Description : contexte, solution, vérifications, impact.</li>
+<li>[ ] Contrôles automatiques verts, ou échecs expliqués.</li>
+<li>[ ] Documentation mise à jour si nécessaire.</li>
+<li>[ ] Aucune donnée privée dans les fichiers, commentaires ou captures.</li>
+</ul>
+<h3 id="avant-de-rendre-un-dépôt-public">Avant de rendre un dépôt public</h3>
+<ul>
+<li>[ ] Aucun secret dans l'historique (<code>git log -p</code> ou outil dédié).</li>
+<li>[ ] Aucune donnée personnelle ou client.</li>
+<li>[ ] Licence présente.</li>
+<li>[ ] README avec capture d'écran et mode d'emploi.</li>
+<li>[ ] Nom de dépôt propre et professionnel.</li>
+<li>[ ] Description du dépôt renseignée sur GitHub.</li>
+<li>[ ] Branches mortes supprimées, fichiers inutiles nettoyés.</li>
+</ul>
+<h2 id="17-glossaire">17. Glossaire</h2>
+<table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Branche</strong></td>
+<td>Ligne de travail indépendante, créée depuis un commit.</td>
+</tr>
+<tr>
+<td><strong>Checkout</strong></td>
+<td>Ancien nom de <code>switch</code> / <code>restore</code> ; « extraire » une branche ou un commit.</td>
+</tr>
+<tr>
+<td><strong>Cherry-pick</strong></td>
+<td>Copier un commit précis sur la branche courante.</td>
+</tr>
+<tr>
+<td><strong>CI</strong></td>
+<td>Intégration continue : contrôles automatisés à chaque changement.</td>
+</tr>
+<tr>
+<td><strong>Clone</strong></td>
+<td>Copie locale complète d'un dépôt distant.</td>
+</tr>
+<tr>
+<td><strong>Commit</strong></td>
+<td>Instantané cohérent du projet, identifié par un SHA et un message.</td>
+</tr>
+<tr>
+<td><strong>Conflit</strong></td>
+<td>Deux modifications incompatibles sur les mêmes lignes ; résolution manuelle.</td>
+</tr>
+<tr>
+<td><strong>Dépôt</strong></td>
+<td>Projet et son historique ; local (<code>.git/</code>) ou distant (GitHub).</td>
+</tr>
+<tr>
+<td><strong>Detached HEAD</strong></td>
+<td>État où HEAD pointe sur un commit et non sur une branche.</td>
+</tr>
+<tr>
+<td><strong>Diff</strong></td>
+<td>Différence entre deux états de fichiers.</td>
+</tr>
+<tr>
+<td><strong>Fast-forward</strong></td>
+<td>Fusion sans commit supplémentaire, quand la cible n'a pas divergé.</td>
+</tr>
+<tr>
+<td><strong>Fork</strong></td>
+<td>Copie d'un dépôt d'autrui dans votre compte GitHub.</td>
+</tr>
+<tr>
+<td><strong>HEAD</strong></td>
+<td>Pointeur vers le commit actuellement extrait.</td>
+</tr>
+<tr>
+<td><strong>Index</strong></td>
+<td>Zone de préparation (<em>staging area</em>) du prochain commit.</td>
+</tr>
+<tr>
+<td><strong>Issue</strong></td>
+<td>Ticket de discussion : bug, idée, tâche.</td>
+</tr>
+<tr>
+<td><strong>Main</strong></td>
+<td>Branche principale par défaut depuis 2020.</td>
+</tr>
+<tr>
+<td><strong>Merge</strong></td>
+<td>Fusion de deux historiques.</td>
+</tr>
+<tr>
+<td><strong>Origin</strong></td>
+<td>Nom conventionnel du dépôt distant d'origine.</td>
+</tr>
+<tr>
+<td><strong>Pull</strong></td>
+<td><code>fetch</code> + intégration (merge ou rebase).</td>
+</tr>
+<tr>
+<td><strong>Pull Request</strong></td>
+<td>Proposition de fusion avec discussion et validation.</td>
+</tr>
+<tr>
+<td><strong>Push</strong></td>
+<td>Publier des commits locaux vers un dépôt distant.</td>
+</tr>
+<tr>
+<td><strong>Rebase</strong></td>
+<td>Rejouer des commits sur une autre base, pour un historique linéaire.</td>
+</tr>
+<tr>
+<td><strong>Reflog</strong></td>
+<td>Journal des déplacements de HEAD, outil de récupération.</td>
+</tr>
+<tr>
+<td><strong>Remote</strong></td>
+<td>Dépôt distant nommé (<code>origin</code>, <code>upstream</code>…).</td>
+</tr>
+<tr>
+<td><strong>SHA</strong></td>
+<td>Identifiant unique d'un commit (empreinte hexadécimale).</td>
+</tr>
+<tr>
+<td><strong>Stash</strong></td>
+<td>Mise de côté temporaire de modifications non commitées.</td>
+</tr>
+<tr>
+<td><strong>Tag</strong></td>
+<td>Étiquette sur un commit, souvent une version (<code>v1.0.0</code>).</td>
+</tr>
+<tr>
+<td><strong>Upstream</strong></td>
+<td>Dépôt ou branche de référence suivie ; aussi le dépôt original d'un fork.</td>
+</tr>
+<tr>
+<td><strong>Working tree</strong></td>
+<td>Les fichiers de votre dossier de projet.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="18-ressources-officielles">18. Ressources officielles</h2>
+<p><strong>GitHub</strong></p>
+<ul>
+<li><a href="https://docs.github.com/fr/get-started/start-your-journey/what-is-github">Qu'est-ce que GitHub ?</a> — la page de référence pour comprendre la plateforme.</li>
+<li><a href="https://docs.github.com/fr/get-started/start-your-journey">Commencer votre voyage</a> — parcours débutant officiel.</li>
+<li><a href="https://docs.github.com/fr/get-started/start-your-journey/creating-a-repository-for-your-project-on-github">Créer un dépôt</a></li>
+<li><a href="https://docs.github.com/fr/get-started/using-github/github-flow">GitHub Flow</a></li>
+<li><a href="https://docs.github.com/fr/repositories/configuring-branches-and-merges-in-your-repository/about-protected-branches">À propos des branches protégées</a></li>
+<li><a href="https://docs.github.com/fr/get-started/getting-started-with-git/ignoring-files">Ignorer des fichiers</a></li>
+<li><a href="https://docs.github.com/fr/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository">Supprimer des données sensibles d'un dépôt</a></li>
+<li><a href="https://docs.github.com/fr/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions">Bonnes pratiques de sécurité pour GitHub Actions</a></li>
+<li><a href="https://skills.github.com/">GitHub Skills</a> — exercices interactifs gratuits.</li>
+</ul>
+<p><strong>Git</strong></p>
+<ul>
+<li><a href="https://git-scm.com/book/fr/v2">Livre Pro Git (en français)</a> — la référence, gratuite.</li>
+<li><a href="https://git-scm.com/doc">Documentation officielle Git</a></li>
+<li><a href="https://learngitbranching.js.org/?locale=fr_FR">Learn Git Branching</a> — apprendre les branches en s'amusant.</li>
+<li><a href="https://www.conventionalcommits.org/fr/v1.0.0/">Conventional Commits</a></li>
+<li><a href="https://choosealicense.com/">Choose a License</a></li>
+</ul>
+<p><strong>Pour aller plus loin</strong></p>
+<ul>
+<li><a href="https://www.w3schools.com/git/">W3Schools Git</a> — cours progressif.</li>
+<li><a href="https://realpython.com/python-git-github-intro/">Real Python — Git et GitHub</a> — avec des exemples Python.</li>
+<li><a href="https://shields.io/">Shields.io</a> — badges pour vos README.</li>
+</ul>
+<h2 id="annexe-a--modèle-de-readme">Annexe A — Modèle de README</h2>
+<p>Un modèle complet, prêt à copier, se trouve dans <code>modeles/README_modele.md</code>. Version courte :</p>
+<pre><code class="language-markdown"># Nom du projet
+
+Description en une phrase : ce que fait le projet, pour qui, pourquoi.
+
+## Aperçu
+![Capture](chemin/vers/image.png)
+
+## Fonctionnalités
+- Fonctionnalité 1
+- Fonctionnalité 2
+
+## Installation
+```bash
+git clone &lt;URL&gt;
+cd &lt;projet&gt;
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Utilisation
+```bash
+python src/main.py
+```
+
+## Structure
+```text
+src/        code source
+tests/      tests
+data/       données (non versionnées)
+```
+
+## Tests
+```bash
+pytest -q
+```
+
+## Licence
+MIT — voir LICENSE.
+</code></pre>
+<h2 id="annexe-b--modèle-de-pull-request">Annexe B — Modèle de Pull Request</h2>
+<p>Copie complète dans <code>modeles/pull_request_template.md</code>.</p>
+<pre class="keep"><code class="language-markdown">## Contexte
+Décrivez le besoin ou le problème. Liez l'issue : Closes #...
+
+## Solution
+Expliquez ce qui a été fait et pourquoi.
+
+## Vérifications
+- [ ] Tests lancés : ...
+- [ ] Vérification manuelle : ...
+- [ ] Aucun secret ni donnée personnelle ajouté
+
+## Impact
+Risques, compatibilité, migration, limites.
+
+## Visuel
+Capture d'écran si l'interface change.
+</code></pre>
+<h2 id="annexe-c--modèle-de-gitignore-python-et-data">Annexe C — Modèle de <code>.gitignore</code> Python et Data</h2>
+<p>Copie complète dans <code>modeles/gitignore_python.txt</code>.</p>
+<pre><code class="language-text"># Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Données et sorties
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+outputs/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build
+build/
+dist/
+*.egg-info/
+</code></pre>
+<h2 id="annexe-d--modèle-de-messages-de-commit">Annexe D — Modèle de messages de commit</h2>
+<pre class="keep"><code class="language-text">feat: ajoute le filtre par région
+fix: corrige le total quand le panier est vide
+docs: documente l'installation sous Windows
+test: couvre le cas du fichier vide
+refactor: extrait la validation dans une fonction
+chore: met à jour pandas vers 2.3
+perf: indexe la colonne date
+ci: ajoute Python 3.13 aux tests
+</code></pre>
+<h2 id="et-maintenant">Et maintenant</h2>
+<p>Vous avez les bases solides. Pour ancrer ces réflexes, voici un plan sur sept jours :</p>
+<table>
+<thead>
+<tr>
+<th>Jour</th>
+<th>Objectif</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Installer Git, configurer l'identité et la clé SSH.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Créer un dépôt <code>memo-git</code>, y publier ce guide.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Faire trois commits propres sur un petit projet.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Créer une branche, modifier, fusionner.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Ouvrir une Pull Request, même en solo, et la relire.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Provoquer un conflit volontairement, puis le résoudre.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Publier un dépôt public soigné pour votre portfolio.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Le mot de la fin.</strong> Git s'apprend en faisant. Cassez des choses dans un dépôt d'entraînement, explorez <code>git reflog</code>, lisez vos diffs. Un dépôt bien tenu est une compétence visible : il montre votre rigueur autant que votre code.</p>
+</blockquote>
+  </main>
+</div>
+
+<footer>
+  <div class="inner">
+    <span>© 2026 Gaëlle Giroux — Guide Git et GitHub, licence MIT.</span>
+    <span><a href="https://docs.github.com/fr">Documentation GitHub</a> · <a href="https://git-scm.com/book/fr/v2">Pro Git</a></span>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('main pre').forEach(function (pre) {
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copier';
+  btn.addEventListener('click', function () {
+    const code = pre.querySelector('code');
+    navigator.clipboard.writeText(code ? code.innerText : pre.innerText).then(function () {
+      btn.textContent = 'Copié ✓';
+      setTimeout(function () { btn.textContent = 'Copier'; }, 1600);
+    });
+  });
+  pre.appendChild(btn);
+});
+document.querySelectorAll('aside a').forEach(function (a) {
+  a.addEventListener('click', function () {
+    if (window.innerWidth < 920) { window.scrollTo({ top: 0 }); }
+  });
+});
+</script>
+</body>
+</html>
