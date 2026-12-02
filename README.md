@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Git et GitHub — Le guide complet du débutant
 
 ![Git](https://img.shields.io/badge/Git-versionning-F05032?logo=git&logoColor=white)
@@ -132,3 +133,6 @@ Ce projet est distribué sous licence **MIT** — voir [`LICENSE`](LICENSE). Vou
 **Gaëlle Giroux** — Data Analyst en formation.
 
 Guide rédigé comme support de cours et pièce de portfolio, à partir de la documentation officielle GitHub et Git.
+=======
+# Git_Hub
+>>>>>>> 339ef2a00de81441acea47154b5041e1ce2162a8
